@@ -12,7 +12,7 @@ export default function Logo() {
       </span>
       <span className="leading-tight">
         <span className="block font-display text-lg font-bold">{site.name}</span>
-        <span className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t(site.tagline)}</span>
+        <span className="block font-tagline text-[13px] font-semibold text-muted-foreground">{t(site.tagline)}</span>
       </span>
     </Link>
   )
