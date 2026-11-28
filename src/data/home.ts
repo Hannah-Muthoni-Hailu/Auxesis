@@ -4,14 +4,14 @@ export const audiences = [
   {
     tag: 'For buyers',
     title: 'Source produce',
-    text: 'Hotels, supermarkets, exporters, processors and Marikiti traders. Steady volumes, graded to spec, with records for every batch.',
+    text: 'Steady volumes, graded to spec.',
     cta: 'Request a supply quote',
     to: '/quote',
   },
   {
     tag: 'For farmers',
     title: 'Sell your produce',
-    text: 'We buy what we grow ourselves, and link you to buyers for everything else. Clear grades, clear fees, prompt payment.',
+    text: 'Clear grades, clear fees, prompt payment.',
     cta: 'Register your farm',
     to: '/work-with-us#farmers',
   },
@@ -21,17 +21,17 @@ export const whatWeDo = [
   {
     n: '01',
     title: 'We grow',
-    text: 'Cucumbers, red and yellow capsicum, chillies and butternuts from our own farm in Karatina, sold wholesale and retail at Marikiti.',
+    text: 'Cucumbers, capsicum, chillies and butternuts from our own farm.',
   },
   {
     n: '02',
     title: 'We buy',
-    text: 'As an offtaker, we buy the same crops from contracted farmers at an agreed grade and price, and collect from the farm.',
+    text: 'Contracted farmers paid at an agreed grade and price.',
   },
   {
     n: '03',
     title: 'We connect',
-    text: "For crops we don't grow, we link farmers to buyers in our network for a fee charged only when a sale is completed.",
+    text: 'Farmers linked to buyers. Fees only when a sale completes.',
   },
 ]
 

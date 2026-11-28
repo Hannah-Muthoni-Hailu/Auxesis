@@ -27,6 +27,18 @@ export const sw: Record<string, string> = {
     'Mkulima, mnunuzi wa mazao na kiungo cha soko kwa mazao mapya ya Kenya.',
 
   // ---- Home
+  'Fresh Kenyan produce, traced from farm to market.': 'Mazao mapya ya Kenya, yanayofuatiliwa kutoka shambani hadi sokoni.',
+  'Grown in Karatina and sourced from trusted farmers, delivered to Marikiti and beyond.':
+    'Yanakuzwa Karatina na kununuliwa kutoka kwa wakulima tunaowaamini, na kupelekwa Marikiti na kwingineko.',
+  'Steady volumes, graded to spec.': 'Kiasi cha uhakika, kilichopangwa kwa madaraja.',
+  'Clear grades, clear fees, prompt payment.': 'Madaraja wazi, ada wazi, malipo ya haraka.',
+  'Cucumbers, capsicum, chillies and butternuts from our own farm.':
+    'Matango, pilipili hoho, pilipili na boga la butternut kutoka shamba letu.',
+  'Contracted farmers paid at an agreed grade and price.': 'Wakulima wetu wanalipwa kwa daraja na bei tuliyokubaliana.',
+  'Farmers linked to buyers. Fees only when a sale completes.':
+    'Wakulima wanaunganishwa na wanunuzi. Ada hulipwa tu mauzo yakikamilika.',
+  'Every batch has a code. Look it up to see where it was grown.':
+    'Kila kundi lina msimbo. Ulitafute kuona lilikokuzwa.',
   'Karatina, Nyeri · Marikiti, Nairobi': 'Karatina, Nyeri · Marikiti, Nairobi',
   'We grow, buy and connect Kenyan fresh produce to market.':
     'Tunakuza, tunanunua na kuunganisha mazao mapya ya Kenya na soko.',
