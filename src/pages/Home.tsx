@@ -2,6 +2,7 @@ import { Handshake, QrCode, Sprout, Store, Truck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import farm from '@/assets/karatina-farm.jpg'
+import FeaturedNotice from '@/components/FeaturedNotice'
 import Reveal from '@/components/Reveal'
 import { audiences, whatWeDo } from '@/data/home'
 import { defaultDescription } from '@/config/seo'
@@ -115,6 +116,7 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+      <FeaturedNotice />
     </>
   )
 }

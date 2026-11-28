@@ -55,16 +55,16 @@ describe('Work with us', () => {
   it('keeps what was typed when switching tabs', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(field('Business name'), 'Mama Mboga Ltd')
+    await user.type(field('Your name'), 'Mama Mboga Ltd')
     await user.click(tab('Farmers'))
     await user.click(tab('Buyers'))
-    expect(field('Business name')).toHaveValue('Mama Mboga Ltd')
+    expect(field('Your name')).toHaveValue('Mama Mboga Ltd')
   })
 
   it('saves a buyer request as a quote enquiry', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(field('Business name'), 'Mama Mboga Ltd')
+    await user.type(field('Your name'), 'Mama Mboga Ltd')
     await user.type(field('Crops & weekly volume'), 'Capsicum 500kg')
     await user.type(field('Phone or WhatsApp'), '0712345678')
     await user.click(sendButton())
@@ -114,7 +114,7 @@ describe('Work with us', () => {
     holder.db = createFakeDb({}, { insertError: 'Failed to fetch' })
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(field('Business name'), 'Mama Mboga')
+    await user.type(field('Your name'), 'Mama Mboga')
     await user.type(field('Crops & weekly volume'), 'Capsicum')
     await user.type(field('Phone or WhatsApp'), '0712345678')
     await user.click(sendButton())
@@ -125,7 +125,7 @@ describe('Work with us', () => {
   it('saves nothing when the hidden bot-trap field is filled', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(field('Business name'), 'Bot')
+    await user.type(field('Your name'), 'Bot')
     await user.type(field('Crops & weekly volume'), 'x')
     await user.type(field('Phone or WhatsApp'), '0712345678')
     fireEvent.change(document.getElementById('For buyers-website') as HTMLInputElement, {

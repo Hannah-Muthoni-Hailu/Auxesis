@@ -26,6 +26,10 @@ export const sw: Record<string, string> = {
   'Grower, offtaker and market link for Kenyan fresh produce.':
     'Mkulima, mnunuzi wa mazao na kiungo cha soko kwa mazao mapya ya Kenya.',
 
+  // ---- Homepage notice
+  'Now available': 'Sasa inapatikana',
+  Close: 'Funga',
+
   // ---- Home
   'Fresh Kenyan produce, traced from farm to market.': 'Mazao mapya ya Kenya, yanayofuatiliwa kutoka shambani hadi sokoni.',
   'Grown in Karatina and sourced from trusted farmers, delivered to Marikiti and beyond.':

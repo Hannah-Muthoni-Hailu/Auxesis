@@ -82,6 +82,8 @@ describe('batch form validation', () => {
 
   it('round-trips an existing batch through the edit form', () => {
     const row: Batch = {
+      featured: false,
+      sold_out: false,
       id: 'x',
       farm_id: 'f1',
       batch_code: 'C',

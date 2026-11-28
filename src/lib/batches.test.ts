@@ -28,6 +28,8 @@ function batch(code: string, farm: string, crop: string, stage: BatchStage, kg: 
     quantity_kg: kg,
     grade: 'A',
     notes: null,
+    featured: false,
+    sold_out: false,
     created_at: '',
     farms: null,
   }

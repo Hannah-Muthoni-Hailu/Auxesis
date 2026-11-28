@@ -31,6 +31,7 @@ Run each SQL file in the Supabase dashboard: **SQL Editor > New query > paste > 
 1. `supabase/schema.sql`: tables, public-read rules and sample data. *(Already done.)*
 2. `supabase/002_farmer_access.sql`: farmer access, automatic batch codes, and the staff tools. Safe to run more than once.
 3. `supabase/003_trace_and_registrations.sql`: stage history for the batch-code lookup, a block/field name on batches, and the farmer registrations table. Safe to run more than once. Supabase may warn about a "destructive operation"; that is harmless here.
+   Then `supabase/004_homepage_notices.sql`: the "Show on homepage" and "Mark sold out" flags, which only staff can change. Safe to run more than once.
 3. Create your own login: **Authentication > Users > Add user**. Enter your email and a password and tick **Auto Confirm User**.
 4. Edit `supabase/make_staff.sql`, put your email in it, and run it. This makes you Auxesis staff.
 5. Turn off public sign-up: **Authentication**, then the sign-in settings, then switch off **Allow new users to sign up**. (Do this *after* step 3.) If adding farmer accounts is refused while sign-up is off, switch it on briefly, add the account, then switch it off again.

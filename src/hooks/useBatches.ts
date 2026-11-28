@@ -19,6 +19,26 @@ export function useBatches() {
   })
 }
 
+// Batches staff chose to feature on the homepage: ready for market, not sold out.
+// Newest market-ready first.
+export function useFeaturedBatches() {
+  return useQuery({
+    queryKey: ['featured-batches'],
+    enabled: isSupabaseConfigured,
+    queryFn: async (): Promise<Batch[]> => {
+      const { data, error } = await supabase
+        .from('production_batches')
+        .select('*, farms(*)')
+        .eq('featured', true)
+        .eq('sold_out', false)
+        .eq('stage', 'ready_for_market')
+        .order('market_ready_on', { ascending: false })
+      if (error) throw error
+      return (data ?? []) as unknown as Batch[]
+    },
+  })
+}
+
 // Look up one batch by its code, with the dates it reached each stage.
 export function useBatchByCode(code: string) {
   return useQuery({

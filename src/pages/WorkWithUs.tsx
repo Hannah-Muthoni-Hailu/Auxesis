@@ -189,7 +189,7 @@ export default function WorkWithUs() {
             eyebrow="For buyers"
             title="Request a supply quote"
             text="Hotels, supermarkets, exporters, processors and Marikiti traders. Steady volumes, graded to spec, with records for every batch."
-            fields={['Business name', 'Crops & weekly volume', 'Phone or WhatsApp']}
+            fields={['Your name', 'Crops & weekly volume', 'Phone or WhatsApp']}
             onSend={sendBuyer}
           />
         </div>

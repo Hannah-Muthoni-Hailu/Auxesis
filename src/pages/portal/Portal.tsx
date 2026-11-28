@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import BatchForm from '@/components/BatchForm'
-import { useAdvanceBatch, useDeleteBatch } from '@/hooks/useBatchMutations'
+import { useAdvanceBatch, useDeleteBatch, useSetBatchFlags } from '@/hooks/useBatchMutations'
 import { useBatches } from '@/hooks/useBatches'
 import { useFarms } from '@/hooks/useFarms'
 import {
@@ -29,6 +29,7 @@ export default function Portal() {
   const farmsQuery = useFarms()
   const advance = useAdvanceBatch()
   const remove = useDeleteBatch()
+  const setFlags = useSetBatchFlags()
   const [editing, setEditing] = useState<Editing>(null)
 
   // Farmers see only their own farm's batches; staff see everything.
@@ -44,7 +45,13 @@ export default function Portal() {
 
   const hasNoFarm = !isStaff && farmIds.length === 0
   const loading = batchesQuery.isPending || farmsQuery.isPending
-  const actionError = advance.isError ? advance.error : remove.isError ? remove.error : null
+  const actionError = advance.isError
+    ? advance.error
+    : remove.isError
+      ? remove.error
+      : setFlags.isError
+        ? setFlags.error
+        : null
 
   return (
     <section className="container-page py-10">
@@ -153,6 +160,11 @@ export default function Portal() {
                         </span>
                       </div>
 
+                      {isStaff && (b.featured || b.sold_out) && (
+                        <p className="text-xs font-semibold uppercase tracking-wide text-sun-dark">
+                          {[b.featured && 'Shown on homepage', b.sold_out && 'Sold out'].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
                       <p className="text-sm text-bark-soft">
                         Planted {formatDate(b.planted_on)} · Expected harvest{' '}
                         {formatDate(b.expected_harvest)} · {formatKg(b.quantity_kg)}
@@ -179,6 +191,28 @@ export default function Portal() {
                         >
                           Edit details
                         </button>
+                        {isStaff && (
+                          <>
+                            {b.stage === 'ready_for_market' && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary"
+                                disabled={setFlags.isPending}
+                                onClick={() => setFlags.mutate({ id: b.id, flags: { featured: !b.featured } })}
+                              >
+                                {b.featured ? 'Remove from homepage' : 'Show on homepage'}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="btn btn-secondary"
+                              disabled={setFlags.isPending}
+                              onClick={() => setFlags.mutate({ id: b.id, flags: { sold_out: !b.sold_out } })}
+                            >
+                              {b.sold_out ? 'Mark available again' : 'Mark sold out'}
+                            </button>
+                          </>
+                        )}
                         {isStaff && (
                           <button
                             type="button"

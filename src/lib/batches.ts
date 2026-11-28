@@ -58,6 +58,10 @@ export interface Batch {
   grade: string | null
   notes: string | null
   block?: string | null
+  /** Staff chose to show this batch in the homepage notice. */
+  featured: boolean
+  /** Staff marked this batch sold out. */
+  sold_out: boolean
   created_at: string
   farms: Farm | null
 }
