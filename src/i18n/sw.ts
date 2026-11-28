@@ -81,6 +81,8 @@ export const sw: Record<string, string> = {
   'All stories': 'Hadithi zote',
   Stories: 'Hadithi',
   Farmers: 'Wakulima',
+  Buyers: 'Wanunuzi',
+  'Choose a form': 'Chagua fomu',
   Market: 'Soko',
   'Growing grade-A capsicum in Central Kenya': 'Kukuza pilipili hoho ya daraja A katika Kenya ya Kati',
   'Fresh produce outlook for November': 'Mwelekeo wa mazao mapya mwezi Novemba',

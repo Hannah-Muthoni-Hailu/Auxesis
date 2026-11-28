@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import PageHeader from '@/components/PageHeader'
 import { useSubmitEnquiry } from '@/hooks/useEnquiries'
 import { useSubmitRegistration } from '@/hooks/useFarmerRegistrations'
@@ -9,8 +10,17 @@ import { usePageMeta } from '@/lib/usePageMeta'
 
 const THANKS = "Thanks — we'll be in touch on WhatsApp."
 
+// The two forms. The tab in the URL hash (#buyers or #farmers) decides which one is shown,
+// so links such as /work-with-us#farmers open the right form.
+const TABS = [
+  { id: 'buyers', label: 'Buyers' },
+  { id: 'farmers', label: 'Farmers' },
+] as const
+type TabId = (typeof TABS)[number]['id']
+
+const tabFromHash = (hash: string): TabId => (hash === '#farmers' ? 'farmers' : 'buyers')
+
 interface FormProps {
-  id?: string
   eyebrow: string
   title: string
   text: string
@@ -20,7 +30,7 @@ interface FormProps {
 }
 
 // One card with three plain fields and a Send button, as on the client's design.
-function WorkForm({ id, eyebrow, title, text, fields, onSend }: FormProps) {
+function WorkForm({ eyebrow, title, text, fields, onSend }: FormProps) {
   const t = useT()
   const [values, setValues] = useState<[string, string, string]>(['', '', ''])
   const [website, setWebsite] = useState('') // Honeypot: real visitors never see this.
@@ -41,7 +51,7 @@ function WorkForm({ id, eyebrow, title, text, fields, onSend }: FormProps) {
   }
 
   return (
-    <form id={id} onSubmit={submit} className="scroll-mt-24 rounded-2xl border bg-card p-7" noValidate>
+    <form onSubmit={submit} className="rounded-2xl border bg-card p-7" noValidate>
       <p className="eyebrow">{t(eyebrow)}</p>
       <h2 className="mt-2 text-2xl font-bold">{t(title)}</h2>
       <p className="mt-3 text-muted-foreground">{t(text)}</p>
@@ -93,6 +103,21 @@ export default function WorkWithUs() {
   })
   const enquiry = useSubmitEnquiry()
   const registration = useSubmitRegistration()
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const active = tabFromHash(hash)
+
+  // Changing tab updates the URL hash (replacing the current entry), so the choice can be shared.
+  const selectTab = (id: TabId) => navigate({ hash: id === 'farmers' ? '#farmers' : '' }, { replace: true })
+
+  // Arrow keys move between tabs, as the tab pattern expects.
+  const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const next = TABS[(index + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]
+    selectTab(next.id)
+    document.getElementById(`tab-${next.id}`)?.focus()
+  }
 
   const sendBuyer: FormProps['onSend'] = ([business, crops, phone], done, fail) => {
     if (!business || !crops || !phone) return 'Please fill in all three fields.'
@@ -133,22 +158,50 @@ export default function WorkWithUs() {
   return (
     <>
       <PageHeader eyebrow={t('Work with us')} title={t('Buyers and farmers, one market link')} />
-      <section className="container-x grid gap-6 md:grid-cols-2">
-        <WorkForm
-          eyebrow="For buyers"
-          title="Request a supply quote"
-          text="Hotels, supermarkets, exporters, processors and Marikiti traders. Steady volumes, graded to spec, with records for every batch."
-          fields={['Business name', 'Crops & weekly volume', 'Phone or WhatsApp']}
-          onSend={sendBuyer}
-        />
-        <WorkForm
-          id="farmers"
-          eyebrow="For farmers"
-          title="Register your farm"
-          text="We buy what we grow ourselves, and link you to buyers for everything else. Fees are charged only when a sale is completed."
-          fields={['Your name', 'County & crop', 'Phone or WhatsApp']}
-          onSend={sendFarmer}
-        />
+      <section className="container-x">
+        <div role="tablist" aria-label={t('Choose a form')} className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-2xl bg-cream-dark p-1.5">
+          {TABS.map((tab, i) => {
+            const selected = tab.id === active
+            return (
+              <button
+                key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => selectTab(tab.id)}
+                onKeyDown={(e) => onTabKeyDown(e, i)}
+                className={`rounded-xl px-4 py-2.5 font-semibold transition-colors ${
+                  selected ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t(tab.label)}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Both forms stay in the page, so typing in one survives switching tabs. Only the chosen one is shown. */}
+        <div id="panel-buyers" role="tabpanel" aria-labelledby="tab-buyers" hidden={active !== 'buyers'} className="mx-auto mt-6 max-w-2xl">
+          <WorkForm
+            eyebrow="For buyers"
+            title="Request a supply quote"
+            text="Hotels, supermarkets, exporters, processors and Marikiti traders. Steady volumes, graded to spec, with records for every batch."
+            fields={['Business name', 'Crops & weekly volume', 'Phone or WhatsApp']}
+            onSend={sendBuyer}
+          />
+        </div>
+        <div id="panel-farmers" role="tabpanel" aria-labelledby="tab-farmers" hidden={active !== 'farmers'} className="mx-auto mt-6 max-w-2xl">
+          <WorkForm
+            eyebrow="For farmers"
+            title="Register your farm"
+            text="We buy what we grow ourselves, and link you to buyers for everything else. Fees are charged only when a sale is completed."
+            fields={['Your name', 'County & crop', 'Phone or WhatsApp']}
+            onSend={sendFarmer}
+          />
+        </div>
       </section>
     </>
   )

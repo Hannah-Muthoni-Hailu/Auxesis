@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFakeDb, type FakeDb } from '@/test/fakeDb'
@@ -12,31 +12,62 @@ vi.mock('@/lib/supabase', () => ({
 }))
 
 const inserts = () => holder.db.calls.filter((c) => c.op === 'insert')
-const buttons = () => screen.getAllByRole('button', { name: 'Send' })
+const sendButton = () => screen.getByRole('button', { name: 'Send' })
+const tab = (name: 'Buyers' | 'Farmers') => screen.getByRole('tab', { name })
+// Looks fields up by their label. Hidden tab panels are left out, so only the visible form is matched.
+const field = (label: string) => screen.getByRole('textbox', { name: label })
 
 describe('Work with us', () => {
   beforeEach(() => {
     holder.db = createFakeDb({})
   })
 
-  it('has the two cards from the client design', () => {
+  it('shows one form at a time, switched with the Buyers and Farmers tabs', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    expect(screen.getByRole('heading', { name: 'Buyers and farmers, one market link' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Request a supply quote' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Register your farm' })).not.toBeInTheDocument()
+    expect(tab('Buyers')).toHaveAttribute('aria-selected', 'true')
+
+    await user.click(tab('Farmers'))
     expect(screen.getByRole('heading', { name: 'Register your farm' })).toBeInTheDocument()
-    for (const label of ['Business name', 'Crops & weekly volume', 'Your name', 'County & crop']) {
-      expect(screen.getByPlaceholderText(label)).toBeInTheDocument()
-    }
-    expect(screen.getAllByPlaceholderText('Phone or WhatsApp')).toHaveLength(2)
+    expect(screen.queryByRole('heading', { name: 'Request a supply quote' })).not.toBeInTheDocument()
+    expect(tab('Farmers')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('opens the farmer form when the page is reached with #farmers', () => {
+    renderWithProviders(<WorkWithUs />, '/work-with-us#farmers')
+    expect(screen.getByRole('heading', { name: 'Register your farm' })).toBeInTheDocument()
+    expect(tab('Farmers')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('moves between tabs with the arrow keys', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<WorkWithUs />)
+    tab('Buyers').focus()
+    await user.keyboard('{ArrowRight}')
+    expect(tab('Farmers')).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Register your farm' })).toBeInTheDocument()
+    await user.keyboard('{ArrowLeft}')
+    expect(tab('Buyers')).toHaveFocus()
+  })
+
+  it('keeps what was typed when switching tabs', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<WorkWithUs />)
+    await user.type(field('Business name'), 'Mama Mboga Ltd')
+    await user.click(tab('Farmers'))
+    await user.click(tab('Buyers'))
+    expect(field('Business name')).toHaveValue('Mama Mboga Ltd')
   })
 
   it('saves a buyer request as a quote enquiry', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(screen.getByPlaceholderText('Business name'), 'Mama Mboga Ltd')
-    await user.type(screen.getByPlaceholderText('Crops & weekly volume'), 'Capsicum 500kg')
-    await user.type(screen.getAllByPlaceholderText('Phone or WhatsApp')[0], '0712345678')
-    await user.click(buttons()[0])
+    await user.type(field('Business name'), 'Mama Mboga Ltd')
+    await user.type(field('Crops & weekly volume'), 'Capsicum 500kg')
+    await user.type(field('Phone or WhatsApp'), '0712345678')
+    await user.click(sendButton())
 
     expect(await screen.findByText("Thanks — we'll be in touch on WhatsApp.")).toBeInTheDocument()
     expect(inserts()).toHaveLength(1)
@@ -51,10 +82,11 @@ describe('Work with us', () => {
   it('saves a farmer registration, reading the county from before the comma', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(screen.getByPlaceholderText('Your name'), 'Wanjiku Kamau')
-    await user.type(screen.getByPlaceholderText('County & crop'), 'Kirinyaga, cucumbers')
-    await user.type(screen.getAllByPlaceholderText('Phone or WhatsApp')[1], '0712345678')
-    await user.click(buttons()[1])
+    await user.click(tab('Farmers'))
+    await user.type(field('Your name'), 'Wanjiku Kamau')
+    await user.type(field('County & crop'), 'Kirinyaga, cucumbers')
+    await user.type(field('Phone or WhatsApp'), '0712345678')
+    await user.click(sendButton())
 
     expect(await screen.findByText("Thanks — we'll be in touch on WhatsApp.")).toBeInTheDocument()
     expect(inserts()[0].table).toBe('farmer_registrations')
@@ -69,10 +101,11 @@ describe('Work with us', () => {
   it('rejects a bad phone number and saves nothing', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(screen.getByPlaceholderText('Your name'), 'Wanjiku')
-    await user.type(screen.getByPlaceholderText('County & crop'), 'Nyeri, chillies')
-    await user.type(screen.getAllByPlaceholderText('Phone or WhatsApp')[1], '123')
-    await user.click(buttons()[1])
+    await user.click(tab('Farmers'))
+    await user.type(field('Your name'), 'Wanjiku')
+    await user.type(field('County & crop'), 'Nyeri, chillies')
+    await user.type(field('Phone or WhatsApp'), '123')
+    await user.click(sendButton())
     expect(await screen.findByText(/Enter a valid phone number/)).toBeInTheDocument()
     expect(inserts()).toHaveLength(0)
   })
@@ -81,10 +114,10 @@ describe('Work with us', () => {
     holder.db = createFakeDb({}, { insertError: 'Failed to fetch' })
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(screen.getByPlaceholderText('Business name'), 'Mama Mboga')
-    await user.type(screen.getByPlaceholderText('Crops & weekly volume'), 'Capsicum')
-    await user.type(screen.getAllByPlaceholderText('Phone or WhatsApp')[0], '0712345678')
-    await user.click(buttons()[0])
+    await user.type(field('Business name'), 'Mama Mboga')
+    await user.type(field('Crops & weekly volume'), 'Capsicum')
+    await user.type(field('Phone or WhatsApp'), '0712345678')
+    await user.click(sendButton())
     expect(await screen.findByText(/could not send that/i)).toBeInTheDocument()
     expect(screen.queryByText(/Thanks/)).not.toBeInTheDocument()
   })
@@ -92,14 +125,21 @@ describe('Work with us', () => {
   it('saves nothing when the hidden bot-trap field is filled', async () => {
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
-    await user.type(screen.getByPlaceholderText('Business name'), 'Bot')
-    await user.type(screen.getByPlaceholderText('Crops & weekly volume'), 'x')
-    await user.type(screen.getAllByPlaceholderText('Phone or WhatsApp')[0], '0712345678')
+    await user.type(field('Business name'), 'Bot')
+    await user.type(field('Crops & weekly volume'), 'x')
+    await user.type(field('Phone or WhatsApp'), '0712345678')
     fireEvent.change(document.getElementById('For buyers-website') as HTMLInputElement, {
       target: { value: 'http://spam.example' },
     })
-    await user.click(buttons()[0])
+    await user.click(sendButton())
     await waitFor(() => expect(screen.getByText(/Thanks/)).toBeInTheDocument())
     expect(inserts()).toHaveLength(0)
+  })
+
+  it('keeps the two tab panels labelled by their tabs', () => {
+    renderWithProviders(<WorkWithUs />)
+    const panel = screen.getByRole('tabpanel')
+    expect(within(panel).getByRole('heading', { name: 'Request a supply quote' })).toBeInTheDocument()
+    expect(panel).toHaveAttribute('aria-labelledby', 'tab-buyers')
   })
 })
