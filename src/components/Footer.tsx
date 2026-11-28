@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { nav, site } from '@/config/site'
 import { useT } from '@/i18n'
+import { locations, mapsLink } from '@/data/locations'
 
 export default function Footer() {
   const t = useT()
@@ -28,9 +29,25 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="eyebrow mb-3">{t('Visit')}</p>
-          <p className="text-sm">{t('Marikiti Market, Nairobi')}</p>
-          <p className="text-sm">{t('Karatina, Nyeri County')}</p>
+          <p className="eyebrow mb-3">{t('Find us')}</p>
+          <ul className="space-y-4 text-sm">
+            {locations.map((loc) => (
+              <li key={loc.name}>
+                <p className="font-semibold">{loc.name}</p>
+                <p className="text-muted-foreground">
+                  {t(loc.note)} · {loc.area}
+                </p>
+                <a
+                  href={mapsLink(loc.mapQuery)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-olive-dark hover:underline"
+                >
+                  {t('Open in Maps')}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <div>
           <p className="eyebrow mb-3">{t('Contact')}</p>

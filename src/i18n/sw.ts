@@ -22,7 +22,9 @@ export const sw: Record<string, string> = {
   '{name} home': 'Ukurasa wa mwanzo wa {name}',
   'Fresh Produce': 'Mazao Mapya',
   Pages: 'Kurasa',
-  Visit: 'Tembelea',
+  'Find us': 'Tutupate',
+  'Our stall': 'Kibanda chetu',
+  'Visits by appointment': 'Ziara kwa miadi',
   'Marikiti Market, Nairobi': 'Soko la Marikiti, Nairobi',
   'Karatina, Nyeri County': 'Karatina, Kaunti ya Nyeri',
   'Grower, offtaker and market link for Kenyan fresh produce.':
