@@ -15,6 +15,8 @@ export const sw: Record<string, string> = {
   FAQ: 'Maswali ya mara kwa mara',
   Contact: 'Wasiliana nasi',
   Main: 'Menyu kuu',
+  'Open menu': 'Fungua menyu',
+  'Close menu': 'Funga menyu',
   'WhatsApp us': 'Tuandikie WhatsApp',
   'WhatsApp us on {phone}': 'Tuandikie WhatsApp kupitia {phone}',
   '{name} home': 'Ukurasa wa mwanzo wa {name}',
