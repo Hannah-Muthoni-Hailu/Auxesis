@@ -15,8 +15,8 @@ export const nav = [
   { to: '/', label: 'Home' },
   { to: '/work-with-us', label: 'Work with us' },
   { to: '/traceability', label: 'Traceability' },
-  { to: '/tracker', label: 'Farm tracker & market board' },
-  { to: '/stories', label: 'Stories from the field' },
+  { to: '/tracker', label: 'Farm tracker' },
+  { to: '/stories', label: 'Testimonials' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
 ] as const
