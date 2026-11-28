@@ -30,6 +30,24 @@ export const sw: Record<string, string> = {
   'Grower, offtaker and market link for Kenyan fresh produce.':
     'Mkulima, mnunuzi wa mazao na kiungo cha soko kwa mazao mapya ya Kenya.',
 
+  // ---- Journey and farm records (traceability page)
+  Journey: 'Safari',
+  'Farm records': 'Kumbukumbu za shambani',
+  'No journey records yet.': 'Bado hakuna kumbukumbu za safari.',
+  'No farm records yet.': 'Bado hakuna kumbukumbu za shambani.',
+  'Collected from the farm': 'Imekusanywa shambani',
+  Weighed: 'Imepimwa',
+  Graded: 'Imepangwa kwa madaraja',
+  Packed: 'Imefungashwa',
+  'Loaded for transport': 'Imepakiwa kwa usafiri',
+  Delivered: 'Imewasilishwa',
+  Spraying: 'Kupulizia dawa',
+  Fertiliser: 'Mbolea',
+  Irrigation: 'Umwagiliaji',
+  Other: 'Nyingine',
+  'Our growers follow agreed spray programmes. Each batch on the traceability page lists the dates its spraying and fertiliser applications were recorded. Product names and safe-harvest dates are kept private, so ask us if you need them for a specific batch.':
+    'Wakulima wetu hufuata ratiba za kupulizia dawa zilizokubaliwa. Kila kundi kwenye ukurasa wa ufuatiliaji linaonyesha tarehe za kupulizia dawa na mbolea zilizorekodiwa. Majina ya bidhaa na tarehe za kuvuna salama huhifadhiwa kwa faragha, kwa hiyo tuulize ukizihitaji kwa kundi mahususi.',
+
   // ---- Homepage notice
   'Now available': 'Sasa inapatikana',
   Close: 'Funga',

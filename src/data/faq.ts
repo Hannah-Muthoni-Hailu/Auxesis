@@ -55,9 +55,8 @@ export const faqGroups: FaqGroup[] = [
         link: { to: '/produce', label: 'See our produce' },
       },
       {
-        // NEEDS CONFIRMING: spray records are not yet stored on the site.
         q: 'When was it last sprayed?',
-        a: 'Our growers follow agreed spray programmes. The site does not show spray dates yet, so ask us about the specific batch you want when you request a quote and we will tell you.',
+        a: 'Our growers follow agreed spray programmes. Each batch on the traceability page lists the dates its spraying and fertiliser applications were recorded. Product names and safe-harvest dates are kept private, so ask us if you need them for a specific batch.',
         link: { to: '/quote', label: 'Request a quote' },
       },
       {

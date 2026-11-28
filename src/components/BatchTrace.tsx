@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import BatchCard from '@/components/BatchCard'
+import JourneyRecords from '@/components/JourneyRecords'
 import { useT } from '@/i18n'
 import { buildTimeline, formatDate, stageLabels, type TracedBatch } from '@/lib/batches'
 
@@ -49,6 +50,7 @@ export default function BatchTrace({ batch }: { batch: TracedBatch }) {
             </li>
           ))}
         </ol>
+        <JourneyRecords batchCode={batch.batch_code} />
       </div>
     </div>
   )

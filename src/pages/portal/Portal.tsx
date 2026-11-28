@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import BatchForm from '@/components/BatchForm'
+import BatchRecords from '@/components/BatchRecords'
 import { useAdvanceBatch, useDeleteBatch, useSetBatchFlags } from '@/hooks/useBatchMutations'
 import { useBatches } from '@/hooks/useBatches'
 import { useFarms } from '@/hooks/useFarms'
@@ -31,6 +32,7 @@ export default function Portal() {
   const remove = useDeleteBatch()
   const setFlags = useSetBatchFlags()
   const [editing, setEditing] = useState<Editing>(null)
+  const [openRecords, setOpenRecords] = useState<string | null>(null)
 
   // Farmers see only their own farm's batches; staff see everything.
   const myBatches = useMemo(() => {
@@ -191,6 +193,14 @@ export default function Portal() {
                         >
                           Edit details
                         </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          aria-expanded={openRecords === b.id}
+                          onClick={() => setOpenRecords(openRecords === b.id ? null : b.id)}
+                        >
+                          Journey &amp; records
+                        </button>
                         {isStaff && (
                           <>
                             {b.stage === 'ready_for_market' && (
@@ -227,6 +237,7 @@ export default function Portal() {
                           </button>
                         )}
                       </div>
+                      {openRecords === b.id && <BatchRecords batchId={b.id} />}
                     </li>
                   )
                 })}
