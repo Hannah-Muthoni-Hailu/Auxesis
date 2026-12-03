@@ -2,24 +2,21 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Batch } from '@/lib/batches'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { batchRow, farmA, farmB, renderWithProviders } from '@/test/render'
 import BatchForm from './BatchForm'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: {
-    from: (table: string) => holder.db.from(table),
-    rpc: (name: string, args: unknown) => holder.db.rpc(name, args),
-  },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
-const writes = () => holder.db.calls.filter((c) => c.op === 'insert' || c.op === 'update')
+const writes = () => holder.api.writes()
 
 describe('BatchForm', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({})
+    holder.api = createFakeApi({})
   })
 
   it('shows what is missing and saves nothing when submitted empty', async () => {
@@ -45,22 +42,19 @@ describe('BatchForm', () => {
 
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     const [insert] = writes()
-    expect(insert.table).toBe('production_batches')
-    expect(insert.op).toBe('insert')
-    expect(insert.payload).toMatchObject({
+    expect(insert.method).toBe('POST')
+    expect(insert.path).toBe('/api/batches')
+    expect(insert.body).toMatchObject({
       farm_id: 'fa',
       crop: 'Zucchini',
       stage: 'planted',
       quantity_kg: 500,
     })
-    expect(insert.payload).not.toHaveProperty('batch_code')
+    expect(insert.body).not.toHaveProperty('batch_code')
   })
 
   it('shows a friendly message when the database refuses', async () => {
-    holder.db = createFakeDb(
-      {},
-      { insertError: 'new row violates row-level security policy for table "production_batches"' },
-    )
+    holder.api = createFakeApi({}, { writeError: 'You are not allowed to change this batch.' })
     const user = userEvent.setup()
     renderWithProviders(<BatchForm farms={[farmA]} onDone={() => {}} />)
 
@@ -84,8 +78,8 @@ describe('BatchForm', () => {
 
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     const [update] = writes()
-    expect(update.op).toBe('update')
-    expect(update.filters).toEqual({ id: 'b9' })
-    expect(update.payload).toMatchObject({ quantity_kg: 750, crop: 'Zucchini' })
+    expect(update.method).toBe('PATCH')
+    expect(update.path).toBe('/api/batches/b9')
+    expect(update.body).toMatchObject({ quantity_kg: 750, crop: 'Zucchini' })
   })
 })

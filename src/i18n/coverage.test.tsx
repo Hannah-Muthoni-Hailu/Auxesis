@@ -14,14 +14,14 @@ import Blog from '@/pages/Blog'
 import Traceability from '@/pages/Traceability'
 import Tracker from '@/pages/Tracker'
 import WorkWithUs from '@/pages/WorkWithUs'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { batchRow, farmA, renderWithProviders } from '@/test/render'
 import { clearMissingTranslations, LangProvider, missingTranslations } from './index'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 const batch = batchRow({
@@ -45,7 +45,7 @@ function page(node: React.ReactElement, route = '/') {
 
 describe('every public page has Swahili text', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({ production_batches: [batch] })
+    holder.api = createFakeApi({ batches: [batch] })
     clearMissingTranslations()
   })
 

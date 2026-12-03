@@ -1,12 +1,13 @@
 # Auxesis Fresh Produce
 
-Website and farmer portal for Auxesis Fresh Produce: React, TypeScript, Vite, Tailwind CSS and Supabase.
+Website and farmer portal for Auxesis Fresh Produce: React, TypeScript, Vite and Tailwind CSS, with the API and database on Cloudflare (a Worker and D1).
 
 - **Public visitors** can browse the site and the live farm tracker.
 - **Farmers** sign in to add batches and move them from planting to market, for their own farm only.
-- **Auxesis staff** can manage every farm and batch and link farmer accounts to farms.
+- **Auxesis staff** can manage every farm and batch, and create farmer accounts and link them to farms.
+- **Blog posts** are written in Page CMS (see `.pages.yml`) and saved as files in `content/blog/`.
 
-There is no public sign-up. Accounts are created by Auxesis.
+There is no public sign-up. Accounts are created by Auxesis, in the portal under **Accounts**.
 
 ## Run it on your computer
 
@@ -15,44 +16,38 @@ You need **Node.js 20.19 or newer** (22 works too). Check with `node -v`.
 On Windows, if PowerShell blocks `npm`, use Command Prompt instead, or type `npm.cmd` in place of `npm`.
 
 1. Open a terminal in this folder and run `npm install` (once).
-2. Copy `.env.example` to a new file named `.env` and fill in:
-   - `VITE_SUPABASE_URL`: your project URL
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`: the key starting with `sb_publishable_`
+2. Set up the local database (once): `npm run db:migrate:local`, then optionally `npm run db:seed:local` for sample farms and batches.
+3. Create your own staff login (once): `npm run staff:local -- you@example.com`. It asks for a password.
+4. Start the API in one terminal: `npm run dev:api`. Start the site in another: `npm run dev`, then open the address it prints (usually http://localhost:5173). The site forwards `/api` to the API.
 
-   Never put the `secret` or `service_role` key in this file.
-3. Start the site with `npm run dev` and open the address it prints (usually http://localhost:5173).
+`.env` is optional now: copy `.env.example` only if you want to set `VITE_SITE_URL`.
 
 Other commands: `npm test` (runs the automated tests), `npm run build` (checks the code and makes the production files in `dist/`), `npm run lint`.
 
-## One-time Supabase setup (in this order)
+## How it fits together
 
-Run each SQL file in the Supabase dashboard: **SQL Editor > New query > paste > Run**.
-
-1. `supabase/schema.sql`: tables, public-read rules and sample data. *(Already done.)*
-2. `supabase/002_farmer_access.sql`: farmer access, automatic batch codes, and the staff tools. Safe to run more than once.
-3. `supabase/003_trace_and_registrations.sql`: stage history for the batch-code lookup, a block/field name on batches, and the farmer registrations table. Safe to run more than once. Supabase may warn about a "destructive operation"; that is harmless here.
-   Then `supabase/004_homepage_notices.sql`: the "Show on homepage" and "Mark sold out" flags, which only staff can change. Safe to run more than once.
-   Then `supabase/005_journey_and_farm_records.sql`: the batch journey steps and farm records (spraying, fertiliser, irrigation). Staff and the farmer who owns the batch can add them. The public sees only the step, its date and place, and the type and date of farm inputs. Safe to run more than once.
-3. Create your own login: **Authentication > Users > Add user**. Enter your email and a password and tick **Auto Confirm User**.
-4. Edit `supabase/make_staff.sql`, put your email in it, and run it. This makes you Auxesis staff.
-5. Turn off public sign-up: **Authentication**, then the sign-in settings, then switch off **Allow new users to sign up**. (Do this *after* step 3.) If adding farmer accounts is refused while sign-up is off, switch it on briefly, add the account, then switch it off again.
+- `worker/` is the API: sign-in, and every rule about who may read or change what. It is the only code that touches the database.
+- `migrations/` is the database layout (Cloudflare D1, which is SQLite). Add a new numbered file for each change; `npm run deploy` applies new ones automatically.
+- `db/seed.sql` is optional sample data. It is never applied automatically.
+- Passwords are stored as PBKDF2 hashes. Sign-in lasts 30 days in a cookie the page's JavaScript cannot read. Repeated wrong passwords lock sign-in for 15 minutes, and public forms are limited to 10 a connection an hour.
+- `npm test` runs the real migrations and API rules against an in-memory database (`worker/api.test.ts`).
 
 ## Adding a farmer
 
-1. In Supabase: **Authentication > Users > Add user**, with the farmer's email, a password, and **Auto Confirm User** ticked.
-2. Sign in to the site, open **My batches > Farms & farmers**, and add the farm if it is not listed yet.
-3. Under that farm, type the farmer's email and press **Link farmer**.
-4. Give the farmer their email and password. They sign in from the **Sign in** link.
+1. Sign in to the site and open **My batches > Farms & farmers**. Add the farm if it is not listed yet.
+2. Open **My batches > Accounts** and press **Create account**. Type the farmer's email, choose their farm, and keep the suggested temporary password.
+3. The password is shown once. Give the farmer their email and that password (by phone or WhatsApp). They sign in from the **Sign in** link and can change it under **Change my password**.
+4. If a farmer forgets their password, press **New password** next to their account. They are signed out everywhere and you pass on the new one. No email is involved.
 
 A farmer can add and update batches only on the farm(s) they are linked to. They cannot delete batches or see other farms' controls. Staff can do everything.
 
 ## Quote requests
 
-Visitors fill in the form at `/quote` (also linked from Produce, Contact and the footer; each produce card pre-selects its crop). Requests are saved to the `enquiries` table.
+Visitors fill in the form at `/quote` (also linked from Produce, Contact and the footer; each produce card pre-selects its crop). Requests are saved in the database (`enquiries`).
 
 ## Farm tracker, batch lookup and farmer registration
 
-The tracker at `/traceability` has a stage pipeline (tap a stage to filter) and a **Trace a batch** box: type a batch code, or open `/traceability?code=AUX-KAR-001`, to see the farm, block, and the date the batch reached each stage. Dates are recorded automatically by the database whenever a batch changes stage.
+The tracker at `/traceability` has a stage pipeline (tap a stage to filter) and a **Trace a batch** box: type a batch code, or open `/traceability?code=AUX-KAR-001`, to see the farm, block, and the date the batch reached each stage. Dates are recorded automatically by the API whenever a batch changes stage.
 
 Farmers register at `/work-with-us`. Registrations are saved to `farmer_registrations`; staff read them in **My batches > Farmer registrations**, with Call, WhatsApp and Delete buttons.
 
@@ -75,9 +70,11 @@ Each page sets its own browser-tab title and search description (the `usePageMet
 | FAQ questions and answers | `src/data/faq.ts` |
 | Pages | `src/pages/` (farmer and staff screens in `src/pages/portal/`) |
 | Header, footer, batch form, shared pieces | `src/components/` |
-| Sign-in logic | `src/auth/` |
+| Sign-in screens and state | `src/auth/` |
+| The API: sign-in, access rules, endpoints | `worker/` |
+| Blog posts and their Page CMS settings | `content/blog/`, `.pages.yml` |
 | Colours and fonts | `src/index.css` |
-| Database setup | `supabase/` |
+| Database layout and sample data | `migrations/`, `db/seed.sql` |
 | Automated tests | `*.test.ts` and `*.test.tsx` files next to the code they test |
 
 ## Photos
@@ -89,7 +86,7 @@ Add your own pictures and they appear automatically:
 
 ## Status
 
-Built: layout, Home, Produce, Farm Tracker, About, FAQ, Contact, quote enquiry form and staff inbox, sign-in, farmer portal, staff farm management, database rules.
+Built: layout, Home, Produce, Farm Tracker, About, FAQ, Contact, quote enquiry form and staff inbox, sign-in, farmer portal, staff farm and account management, blog.
 Ready to deploy: see `DEPLOY.md`.
 
 ## Languages (English / Kiswahili)

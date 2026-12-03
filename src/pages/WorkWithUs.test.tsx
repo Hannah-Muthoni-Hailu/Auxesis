@@ -1,17 +1,17 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { renderWithProviders } from '@/test/render'
 import WorkWithUs from './WorkWithUs'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
-const inserts = () => holder.db.calls.filter((c) => c.op === 'insert')
+const inserts = () => holder.api.writes()
 const sendButton = () => screen.getByRole('button', { name: 'Send' })
 const tab = (name: 'Buyers' | 'Farmers') => screen.getByRole('tab', { name })
 // Looks fields up by their label. Hidden tab panels are left out, so only the visible form is matched.
@@ -19,7 +19,7 @@ const field = (label: string) => screen.getByRole('textbox', { name: label })
 
 describe('Work with us', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({})
+    holder.api = createFakeApi({})
   })
 
   it('shows one form at a time, switched with the Buyers and Farmers tabs', async () => {
@@ -71,8 +71,8 @@ describe('Work with us', () => {
 
     expect(await screen.findByText("Thanks — we'll be in touch on WhatsApp.")).toBeInTheDocument()
     expect(inserts()).toHaveLength(1)
-    expect(inserts()[0].table).toBe('enquiries')
-    expect(inserts()[0].payload).toMatchObject({
+    expect(inserts()[0].path).toBe('/api/enquiries')
+    expect(inserts()[0].body).toMatchObject({
       name: 'Mama Mboga Ltd',
       phone: '0712345678',
       message: 'Crops & weekly volume: Capsicum 500kg',
@@ -89,8 +89,8 @@ describe('Work with us', () => {
     await user.click(sendButton())
 
     expect(await screen.findByText("Thanks — we'll be in touch on WhatsApp.")).toBeInTheDocument()
-    expect(inserts()[0].table).toBe('farmer_registrations')
-    expect(inserts()[0].payload).toMatchObject({
+    expect(inserts()[0].path).toBe('/api/registrations')
+    expect(inserts()[0].body).toMatchObject({
       name: 'Wanjiku Kamau',
       phone: '0712345678',
       county: 'Kirinyaga',
@@ -111,7 +111,7 @@ describe('Work with us', () => {
   })
 
   it('says so when the request cannot be saved', async () => {
-    holder.db = createFakeDb({}, { insertError: 'Failed to fetch' })
+    holder.api = createFakeApi({}, { writeError: 'Failed to fetch', status: 0 })
     const user = userEvent.setup()
     renderWithProviders(<WorkWithUs />)
     await user.type(field('Your name'), 'Mama Mboga')

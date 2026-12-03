@@ -1,74 +1,60 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Session } from '@supabase/supabase-js'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, type ReactNode } from 'react'
+import { api } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
-import { isSupabaseConfigured, supabase } from '@/lib/supabase'
-import { AuthContext, type AuthState } from './auth-context'
+import { AuthContext, type AuthState, type AuthUser } from './auth-context'
+
+interface Me {
+  user: AuthUser | null
+  isStaff: boolean
+  farmIds: string[]
+}
+
+const SIGNED_OUT: Me = { user: null, isStaff: false, farmIds: [] }
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const [session, setSession] = useState<Session | null>(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let active = true
-
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return
-      setSession(data.session)
-      setLoading(false)
-    })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
-
-    return () => {
-      active = false
-      data.subscription.unsubscribe()
-    }
-  }, [])
-
-  const userId = session?.user.id
-
-  // Who is this person? Staff, or a farmer linked to one or more farms.
-  const roles = useQuery({
-    queryKey: ['roles', userId],
-    enabled: Boolean(userId),
-    queryFn: async () => {
-      const [staff, members] = await Promise.all([
-        supabase.from('staff').select('user_id').eq('user_id', userId!).maybeSingle(),
-        supabase.from('farm_members').select('farm_id').eq('user_id', userId!),
-      ])
-      if (staff.error) throw staff.error
-      if (members.error) throw members.error
-      return {
-        isStaff: Boolean(staff.data),
-        farmIds: (members.data ?? []).map((m) => m.farm_id as string),
-      }
-    },
+  // Who is signed in? The API reads the sign-in cookie and answers, roles included.
+  const me = useQuery({
+    queryKey: ['me'],
+    queryFn: () => api<Me>('GET', '/api/auth/me'),
+    staleTime: 5 * 60_000,
   })
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    return error ? errorMessage(error) : null
-  }, [])
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      try {
+        const result = await api<Me>('POST', '/api/auth/login', { email: email.trim(), password })
+        queryClient.setQueryData(['me'], result)
+        return null
+      } catch (error) {
+        return errorMessage(error)
+      }
+    },
+    [queryClient],
+  )
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut()
-    queryClient.removeQueries({ queryKey: ['roles'] })
+    try {
+      await api('POST', '/api/auth/logout')
+    } finally {
+      // Forget everything that was loaded for this person, then remember we are signed out.
+      queryClient.clear()
+      queryClient.setQueryData(['me'], SIGNED_OUT)
+    }
   }, [queryClient])
 
   const value = useMemo<AuthState>(
     () => ({
-      session,
-      user: session?.user ?? null,
-      loading,
-      rolesLoading: Boolean(userId) && roles.isPending,
-      isStaff: roles.data?.isStaff ?? false,
-      farmIds: roles.data?.farmIds ?? [],
+      user: me.data?.user ?? null,
+      loading: me.isPending,
+      isStaff: me.data?.isStaff ?? false,
+      farmIds: me.data?.farmIds ?? [],
       signIn,
       signOut,
     }),
-    [session, loading, userId, roles.isPending, roles.data, signIn, signOut],
+    [me.data, me.isPending, signIn, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

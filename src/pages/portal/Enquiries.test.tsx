@@ -1,17 +1,14 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { renderWithProviders } from '@/test/render'
 import Enquiries from './Enquiries'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: {
-    from: (table: string) => holder.db.from(table),
-    rpc: (name: string, args: unknown) => holder.db.rpc(name, args),
-  },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 const row = (over: Record<string, unknown> = {}) => ({
@@ -29,7 +26,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 
 describe('Enquiries (staff)', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({ enquiries: [row()] })
+    holder.api = createFakeApi({ enquiries: [row()] })
   })
 
   it('lists enquiries with call and WhatsApp links', async () => {
@@ -45,7 +42,7 @@ describe('Enquiries (staff)', () => {
   })
 
   it('shows a friendly message when there are none', async () => {
-    holder.db = createFakeDb({ enquiries: [] })
+    holder.api = createFakeApi({ enquiries: [] })
     renderWithProviders(<Enquiries />)
     expect(await screen.findByText('No enquiries yet.')).toBeInTheDocument()
   })
@@ -58,9 +55,7 @@ describe('Enquiries (staff)', () => {
     await user.click(await screen.findByRole('button', { name: /Delete/ }))
 
     await waitFor(() => {
-      const del = holder.db.calls.find((c) => c.op === 'delete')
-      expect(del?.table).toBe('enquiries')
-      expect(del?.filters).toEqual({ id: 'e1' })
+      expect(holder.api.writes()).toEqual([{ method: 'DELETE', path: '/api/enquiries/e1', body: undefined }])
     })
     confirm.mockRestore()
   })
@@ -71,7 +66,7 @@ describe('Enquiries (staff)', () => {
     renderWithProviders(<Enquiries />)
 
     await user.click(await screen.findByRole('button', { name: /Delete/ }))
-    expect(holder.db.calls.some((c) => c.op === 'delete')).toBe(false)
+    expect(holder.api.writes()).toHaveLength(0)
     confirm.mockRestore()
   })
 })

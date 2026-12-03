@@ -1,24 +1,21 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { renderWithProviders } from '@/test/render'
 import QuoteForm from './QuoteForm'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: {
-    from: (table: string) => holder.db.from(table),
-    rpc: (name: string, args: unknown) => holder.db.rpc(name, args),
-  },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
-const inserts = () => holder.db.calls.filter((c) => c.op === 'insert')
+const inserts = () => holder.api.writes()
 
 describe('QuoteForm', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({})
+    holder.api = createFakeApi({})
   })
 
   it('shows what is missing and sends nothing when submitted empty', async () => {
@@ -44,8 +41,8 @@ describe('QuoteForm', () => {
 
     expect(await screen.findByText('Thank you, Jane')).toBeInTheDocument()
     expect(inserts()).toHaveLength(1)
-    expect(inserts()[0].table).toBe('enquiries')
-    expect(inserts()[0].payload).toEqual({
+    expect(inserts()[0].path).toBe('/api/enquiries')
+    expect(inserts()[0].body).toEqual({
       name: 'Jane Wanjiru',
       phone: '0712345678',
       email: null,
@@ -70,7 +67,7 @@ describe('QuoteForm', () => {
   })
 
   it('says so, and offers WhatsApp, when the request cannot be saved', async () => {
-    holder.db = createFakeDb({}, { insertError: 'Failed to fetch' })
+    holder.api = createFakeApi({}, { writeError: 'Failed to fetch', status: 0 })
     const user = userEvent.setup()
     renderWithProviders(<QuoteForm />)
 

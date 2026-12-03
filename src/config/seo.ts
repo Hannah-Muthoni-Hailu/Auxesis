@@ -1,4 +1,4 @@
-import { site } from './site'
+import { site } from './site.ts'
 
 // Used when a page does not set its own title and description (the home page).
 export const defaultTitle = `${site.name} ${site.tagline} | Traceable Kenyan Vegetables`

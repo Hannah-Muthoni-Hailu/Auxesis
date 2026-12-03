@@ -1,20 +1,20 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { batchRow, farmA, farmB, renderWithProviders } from '@/test/render'
 import Traceability from './Traceability'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 describe('Trace a batch', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({
-      production_batches: [
+    holder.api = createFakeApi({
+      batches: [
         batchRow({
           id: '1', batch_code: 'AUX-KAR-001', crop: 'English Cucumber', stage: 'harvesting',
           block: 'Greenhouse 2', farm_id: 'fa', farms: farmA,
@@ -40,8 +40,7 @@ describe('Trace a batch', () => {
     expect(screen.getByText('1 Aug 2026')).toBeInTheDocument()
     expect(screen.getByText('20 Oct 2026')).toBeInTheDocument()
     expect(screen.getByText('Now')).toBeInTheDocument()
-    const lookup = holder.db.calls.find((c) => c.filters.batch_code)
-    expect(lookup?.filters.batch_code).toBe('AUX-KAR-001')
+    expect(holder.api.calls.some((c) => c.path === '/api/batches/by-code/AUX-KAR-001')).toBe(true)
   })
 
   it('opens straight to a batch from a ?code= link', async () => {

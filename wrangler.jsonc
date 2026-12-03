@@ -1,10 +1,23 @@
 {
-  // Cloudflare hosting settings. The site is plain files built into the "dist" folder.
+  // Cloudflare hosting settings. The site is built into the "dist" folder, and the API (worker/)
+  // runs on the same address under /api.
   "name": "auxesis",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist",
     // Makes addresses like /produce work when opened directly or refreshed.
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    // Only /api/* goes to the Worker. Everything else is served straight from the built site.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auxesis",
+      // From:  npx wrangler d1 list
+      "database_id": "979e9e65-6ab3-41f0-a5c1-94bb7ef605a2",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

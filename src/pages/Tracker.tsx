@@ -14,7 +14,6 @@ import {
   summarise,
   type BatchFilters,
 } from '@/lib/batches'
-import { isSupabaseConfigured } from '@/lib/supabase'
 import { usePageMeta } from '@/lib/usePageMeta'
 
 function Stat({ value, label }: { value: string; label: string }) {
@@ -41,7 +40,7 @@ export default function Tracker() {
   const counts = useMemo(() => countByStage(batches), [batches])
   const visible = useMemo(() => filterBatches(batches, { crop, stage }), [batches, crop, stage])
 
-  const loaded = isSupabaseConfigured && !isPending && !isError
+  const loaded = !isPending && !isError
 
   return (
     <>
@@ -101,17 +100,7 @@ export default function Tracker() {
 
       {/* Results */}
       <div className="mt-8">
-        {!isSupabaseConfigured ? (
-          <div className="card p-8">
-            <p className="font-semibold">The tracker is not connected to the database yet.</p>
-            <p className="mt-1 text-sm text-bark-soft">
-              Add <code className="rounded bg-cream-dark px-1">VITE_SUPABASE_URL</code> and{' '}
-              <code className="rounded bg-cream-dark px-1">VITE_SUPABASE_PUBLISHABLE_KEY</code> to
-              the <code className="rounded bg-cream-dark px-1">.env</code> file, then restart the
-              site.
-            </p>
-          </div>
-        ) : isPending ? (
+        {isPending ? (
           <p className="text-sm text-bark-soft" aria-live="polite">
             {t('Loading batches…')}
           </p>

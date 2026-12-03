@@ -6,7 +6,6 @@ import Auth from './Auth'
 
 const holder = vi.hoisted(() => ({ auth: {} as Record<string, unknown> }))
 vi.mock('@/auth/useAuth', () => ({ useAuth: () => holder.auth }))
-vi.mock('@/lib/supabase', () => ({ isSupabaseConfigured: true, supabase: {} }))
 
 const signIn = vi.fn<(email: string, password: string) => Promise<string | null>>()
 
@@ -24,7 +23,7 @@ function renderAuth() {
 describe('Sign-in page', () => {
   beforeEach(() => {
     signIn.mockReset()
-    holder.auth = { session: null, loading: false, signIn }
+    holder.auth = { user: null, loading: false, signIn }
   })
 
   it('has no sign-up option, only sign-in', () => {
@@ -61,7 +60,7 @@ describe('Sign-in page', () => {
   })
 
   it('skips the form when already signed in', () => {
-    holder.auth = { session: { user: {} }, loading: false, signIn }
+    holder.auth = { user: { id: 'u1', email: 'farmer@example.com' }, loading: false, signIn }
     renderAuth()
     expect(screen.getByText('Portal page')).toBeInTheDocument()
   })
