@@ -1,23 +1,61 @@
 ---
-title: Beetroot Market in Kenya
-description: >-
-  Learn interesting facts about the beetroot market if you are looking into
-  entering the beetroot business.
+title: "Beetroot Market in Kenya: Demand, Prices and Growing Guide"
+description: "Thinking of growing beetroot in Kenya? See why demand is rising, who buys it, the size and colour buyers want, local and export prices, and how to grow it."
 date: 2026-12-03
+tags:
+  - Farmers
+  - Market
+  - Guide
 draft: false
 ---
-As more consumers in Kenya and beyond become health-conscious, vegetables like beetroots, once uncommon, have gained popularity in recent years. A large number of consumers use beetroots in salads, soups, or even as juices. Beetroot has a number of health benefits, which is pushing demand high both in local markets as well as export markets. Some health benefits include:
+As more consumers in Kenya and beyond become health-conscious, vegetables that were once uncommon, such as beetroot, have grown in popularity in recent years. Many consumers use beetroot in salads, soups and juices. Its health benefits are pushing demand up in both local and export markets.
 
-1.      Enhances blood flow
+## Why demand for beetroot is rising
 
-2.      Helps lower blood pressure
+Commonly cited health benefits of beetroot include:
 
-3.      For athletes and gym enthusiasts, beetroot improves performance
+- It enhances blood flow.
+- It helps lower blood pressure.
+- It can improve performance for athletes and gym enthusiasts.
 
-Farmers who produce beetroots mostly target buyers in open-air markets, supermarkets, and high-end grocery stores, as well as exporters who send fresh produce to international markets such as the Middle East and Europe. Processors also buy beetroots from farmers and make value-added products such as beetroot powder.
+## Who buys beetroot
 
-To achieve optimum production in beetroot farming, farmers need to ensure that they are planting in soils that have fine soil textures. Beetroots do well in open-field production but when produced in greenhouses, farmers can increase their yields by far. Greenhouse production of beetroots gives the farmer control of the environment, irrigation, and feeding.  To achieve the right sizes and quality, beetroots need to be well watered, but one also has to be keen to avoid overwatering. The most efficient method for irrigating beetroots is drip irrigation because water goes directly to the plant root system. This ensures minimal water wastage and reduces the chances of fungal diseases, which thrive well when leaves are moist.
+Farmers who grow beetroot mostly sell to:
 
-Unlike other vegetables, beetroots are not attacked much by pests. With proper nutrition, such as applying quality manure and fertilizers, a farmer can easily harvest high-quality beetroots. Being heavy feeders, beetroot farmers can opt to use a mixture of goat manure and cow manure to enrich the soil. Although fertilizers such as NPK improve the crop yield, a farmer can cut production costs by using manure for top dressing.
+- Buyers in open-air markets
+- Supermarkets and high-end grocery stores
+- Exporters who send fresh produce to international markets such as the Middle East and Europe
+- Processors, who buy beetroot to make value-added products such as beetroot powder
 
-The right market size for beetroot ranges between 80 and 100 grams. Most consumers prefer a beetroot that has a deep red color and a firm texture. Once seeds have been sown, they begin germinating in 5 to 10 days. In about 75 days, if the crop is well managed, they should be ready. To ensure the root is getting proper nutrition, a farmer is supposed to do thinning and leave an average of 10 leaves.  Demand for beetroots is always on the rise, and farmers can sell up to Ksh80 in the local markets. For export markets, the prices are higher, but farmers must have all the needed certifications to sell to the international markets. When the crop nears the harvesting period, farmers are advised to avoid fertilizers application as well as use pesticides to ensure there are no chemical residues which can be unsafe for consumers.
+## Soil and growing conditions
+
+To get the best production, plant beetroot in soils with a fine texture. Beetroot does well in open fields, but farmers can raise their yields considerably by growing it in a greenhouse. A greenhouse gives the farmer control over the growing environment, irrigation and feeding.
+
+## Irrigation
+
+To get the right size and quality, beetroot needs to be well watered, but take care not to overwater. Drip irrigation is the most efficient method because the water goes straight to the roots. It wastes very little water and reduces the risk of fungal diseases, which thrive when leaves stay wet.
+
+## Nutrition, manure and pests
+
+Compared with many other vegetables, beetroot is not attacked by many pests. With good nutrition, including quality manure and fertiliser, a farmer can easily harvest high-quality beetroot.
+
+Beetroot is a heavy feeder, so farmers can enrich the soil with a mixture of goat manure and cow manure. Fertilisers such as NPK improve yield, but a farmer can cut production costs by using manure for top dressing.
+
+## Size, colour and harvest timing
+
+- **Market size:** the right size for the market is 80 to 100 grams.
+- **Quality:** most consumers prefer a deep red colour and a firm texture.
+- **Germination:** seeds begin to germinate 5 to 10 days after sowing.
+- **Maturity:** with good management, the crop is ready in about 75 days.
+- **Thinning:** so each root gets proper nutrition, thin the plants and leave an average of 10 leaves.
+
+As harvest approaches, avoid applying fertiliser or pesticides. This keeps chemical residues off the produce, which could be unsafe for consumers.
+
+## Prices and export markets
+
+Demand for beetroot keeps rising, and farmers can sell for up to KSh 80 in local markets. Export markets pay higher prices, but farmers must hold all the certifications required to sell to international buyers.
+
+## Related reading
+
+- [Passion fruit business in Kenya](/blog/passion-fruit-business-in-kenya)
+- Growing for the market? Farmers who want to supply Auxesis can [register their farm](/work-with-us#farmers).
