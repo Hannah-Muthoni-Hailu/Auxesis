@@ -36,6 +36,8 @@ function seoPlugin(siteUrl: string): Plugin {
 
   return {
     name: 'auxesis-seo',
+    // Only for real builds. The test runner and dev server must never write into dist/.
+    apply: 'build',
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir)
     },
