@@ -21,6 +21,7 @@ const AuthShell = lazy(() => import('@/auth/AuthShell'))
 const Auth = lazy(() => import('@/pages/Auth'))
 const Portal = lazy(() => import('@/pages/portal/Portal'))
 const Farms = lazy(() => import('@/pages/portal/Farms'))
+const Accounts = lazy(() => import('@/pages/portal/Accounts'))
 const Enquiries = lazy(() => import('@/pages/portal/Enquiries'))
 const Registrations = lazy(() => import('@/pages/portal/Registrations'))
 
@@ -66,6 +67,14 @@ export default function App() {
               element={
                 <RequireAuth staffOnly>
                   <Farms />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="portal/accounts"
+              element={
+                <RequireAuth staffOnly>
+                  <Accounts />
                 </RequireAuth>
               }
             />

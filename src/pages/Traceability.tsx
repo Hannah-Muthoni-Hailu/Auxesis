@@ -2,7 +2,6 @@ import CodeLookup from '@/components/CodeLookup'
 import PageHeader from '@/components/PageHeader'
 import { useBatches } from '@/hooks/useBatches'
 import { useT } from '@/i18n'
-import { isSupabaseConfigured } from '@/lib/supabase'
 import { usePageMeta } from '@/lib/usePageMeta'
 
 export default function Traceability() {
@@ -20,11 +19,7 @@ export default function Traceability() {
         {t('Each batch is coded at harvest with the farm, block and date. Enter the code printed on your crate to see where it was grown and every stage it passed through.')}
       </PageHeader>
       <section className="container-x max-w-3xl">
-        {isSupabaseConfigured ? (
-          <CodeLookup sampleCodes={sampleCodes} />
-        ) : (
-          <p className="card p-6 text-muted-foreground">The tracker is not connected to the database yet.</p>
-        )}
+        <CodeLookup sampleCodes={sampleCodes} />
       </section>
     </>
   )

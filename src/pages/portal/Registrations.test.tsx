@@ -1,14 +1,14 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { renderWithProviders } from '@/test/render'
 import Registrations from './Registrations'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 const row = (over: Record<string, unknown> = {}) => ({
@@ -25,7 +25,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 
 describe('Farmer registrations (staff)', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({ farmer_registrations: [row()] })
+    holder.api = createFakeApi({ registrations: [row()] })
   })
 
   it('lists registrations with call and WhatsApp links', async () => {
@@ -39,7 +39,7 @@ describe('Farmer registrations (staff)', () => {
   })
 
   it('shows a friendly message when there are none', async () => {
-    holder.db = createFakeDb({ farmer_registrations: [] })
+    holder.api = createFakeApi({ registrations: [] })
     renderWithProviders(<Registrations />)
     expect(await screen.findByText('No registrations yet.')).toBeInTheDocument()
   })
@@ -50,19 +50,17 @@ describe('Farmer registrations (staff)', () => {
     renderWithProviders(<Registrations />)
     await user.click(await screen.findByRole('button', { name: /Delete/ }))
     await waitFor(() => {
-      const del = holder.db.calls.find((c) => c.op === 'delete')
-      expect(del?.table).toBe('farmer_registrations')
-      expect(del?.filters).toEqual({ id: 'r1' })
+      expect(holder.api.writes()).toEqual([{ method: 'DELETE', path: '/api/registrations/r1', body: undefined }])
     })
     confirm.mockReturnValue(false)
-    holder.db.calls.length = 0
+    holder.api.calls.length = 0
     await user.click(await screen.findByRole('button', { name: /Delete/ }))
-    expect(holder.db.calls.some((c) => c.op === 'delete')).toBe(false)
+    expect(holder.api.writes()).toHaveLength(0)
     confirm.mockRestore()
   })
 
   it('tells staff when the database refuses the delete', async () => {
-    holder.db = createFakeDb({ farmer_registrations: [row()] }, { denyWrites: true })
+    holder.api = createFakeApi({ registrations: [row()] }, { writeError: 'Only Auxesis staff can do this' })
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const user = userEvent.setup()
     renderWithProviders(<Registrations />)

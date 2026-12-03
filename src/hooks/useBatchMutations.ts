@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { api } from '@/lib/api'
 import type { BatchPayload } from '@/lib/batchForm'
 import type { StagePatch } from '@/lib/batches'
-import { supabase } from '@/lib/supabase'
-
-const NOT_ALLOWED = 'You are not allowed to change this batch.'
 
 // Batch changes affect the tracker and the homepage notice, so refresh both.
 function invalidateBatches(queryClient: QueryClient) {
@@ -14,25 +12,12 @@ function invalidateBatches(queryClient: QueryClient) {
 }
 
 // Create a new batch, or update an existing one when `id` is given.
+// No batch_code is sent for a new batch: the API generates one.
 export function useSaveBatch() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, payload }: { id?: string; payload: BatchPayload }) => {
-      if (id) {
-        const { data, error } = await supabase
-          .from('production_batches')
-          .update(payload)
-          .eq('id', id)
-          .select('id')
-        if (error) throw error
-        // Row security hides rows you may not touch, so "nothing updated" means "not allowed".
-        if (!data || data.length === 0) throw new Error(NOT_ALLOWED)
-      } else {
-        // No batch_code is sent: the database generates one.
-        const { error } = await supabase.from('production_batches').insert(payload)
-        if (error) throw error
-      }
-    },
+    mutationFn: ({ id, payload }: { id?: string; payload: BatchPayload }) =>
+      id ? api('PATCH', `/api/batches/${id}`, payload) : api('POST', '/api/batches', payload),
     onSuccess: () => invalidateBatches(queryClient),
   })
 }
@@ -41,15 +26,7 @@ export function useSaveBatch() {
 export function useAdvanceBatch() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: StagePatch }) => {
-      const { data, error } = await supabase
-        .from('production_batches')
-        .update(patch)
-        .eq('id', id)
-        .select('id')
-      if (error) throw error
-      if (!data || data.length === 0) throw new Error(NOT_ALLOWED)
-    },
+    mutationFn: ({ id, patch }: { id: string; patch: StagePatch }) => api('PATCH', `/api/batches/${id}`, patch),
     onSuccess: () => invalidateBatches(queryClient),
   })
 }
@@ -57,15 +34,7 @@ export function useAdvanceBatch() {
 export function useDeleteBatch() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const { data, error } = await supabase
-        .from('production_batches')
-        .delete()
-        .eq('id', id)
-        .select('id')
-      if (error) throw error
-      if (!data || data.length === 0) throw new Error('Only Auxesis staff can delete batches.')
-    },
+    mutationFn: (id: string) => api('DELETE', `/api/batches/${id}`),
     onSuccess: () => invalidateBatches(queryClient),
   })
 }
@@ -75,20 +44,11 @@ export interface BatchFlags {
   sold_out?: boolean
 }
 
-// Staff only: show or hide a batch on the homepage, or mark it sold out. The database
-// refuses the change for anyone who is not staff.
+// Staff only: show or hide a batch on the homepage, or mark it sold out. The API refuses anyone else.
 export function useSetBatchFlags() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, flags }: { id: string; flags: BatchFlags }) => {
-      const { data, error } = await supabase
-        .from('production_batches')
-        .update(flags)
-        .eq('id', id)
-        .select('id')
-      if (error) throw error
-      if (!data || data.length === 0) throw new Error('Only Auxesis staff can change this.')
-    },
+    mutationFn: ({ id, flags }: { id: string; flags: BatchFlags }) => api('PATCH', `/api/batches/${id}`, flags),
     onSuccess: () => invalidateBatches(queryClient),
   })
 }

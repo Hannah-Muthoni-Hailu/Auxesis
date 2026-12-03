@@ -1,42 +1,33 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, UserMinus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { useFarmMembers, useFarms } from '@/hooks/useFarms'
+import { useAddFarm, useFarmMembers, useFarms, useLinkFarmer, useUnlinkFarmer } from '@/hooks/useFarms'
 import type { Farm } from '@/lib/batches'
 import { errorMessage } from '@/lib/errors'
-import { supabase } from '@/lib/supabase'
 import { usePageMeta } from '@/lib/usePageMeta'
 
 function AddFarmForm() {
-  const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [county, setCounty] = useState('')
   const [farmer, setFarmer] = useState('')
   const [isOwn, setIsOwn] = useState(false)
 
-  const add = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from('farms').insert({
-        name: name.trim(),
-        county: county.trim(),
-        farmer: farmer.trim() || null,
-        is_own_farm: isOwn,
-      })
-      if (error) throw error
-    },
-    onSuccess: () => {
-      setName('')
-      setCounty('')
-      setFarmer('')
-      setIsOwn(false)
-      return queryClient.invalidateQueries({ queryKey: ['farms'] })
-    },
-  })
+  const add = useAddFarm()
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (name.trim() && county.trim()) add.mutate()
+    if (!name.trim() || !county.trim()) return
+    add.mutate(
+      { name: name.trim(), county: county.trim(), farmer: farmer.trim() || null, is_own_farm: isOwn },
+      {
+        onSuccess: () => {
+          setName('')
+          setCounty('')
+          setFarmer('')
+          setIsOwn(false)
+        },
+      },
+    )
   }
 
   return (
@@ -73,33 +64,13 @@ function AddFarmForm() {
 }
 
 function FarmCard({ farm, members }: { farm: Farm; members: { user_id: string; email: string }[] }) {
-  const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
-
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['farm-members'] })
-
-  const link = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc('link_farmer', { p_email: email, p_farm_id: farm.id })
-      if (error) throw error
-    },
-    onSuccess: () => {
-      setEmail('')
-      return refresh()
-    },
-  })
-
-  const unlink = useMutation({
-    mutationFn: async (userId: string) => {
-      const { error } = await supabase.rpc('unlink_farmer', { p_user_id: userId, p_farm_id: farm.id })
-      if (error) throw error
-    },
-    onSuccess: refresh,
-  })
+  const link = useLinkFarmer(farm.id)
+  const unlink = useUnlinkFarmer(farm.id)
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (email.trim()) link.mutate()
+    if (email.trim()) link.mutate(email.trim(), { onSuccess: () => setEmail('') })
   }
 
   return (
@@ -187,11 +158,14 @@ export default function Farms() {
         <p className="font-semibold text-bark">How to give a farmer access</p>
         <ol className="list-decimal space-y-1 pl-5">
           <li>
-            In Supabase, open <strong>Authentication → Users → Add user</strong>. Enter the farmer’s
-            email and a password, and tick <strong>Auto Confirm User</strong>.
+            Open <Link to="/portal/accounts" className="font-semibold text-olive-dark hover:underline">Accounts</Link>{' '}
+            and create the farmer’s account. Choose their farm, and use the suggested temporary password.
           </li>
-          <li>Come back here and type that same email under the farm, then press “Link farmer”.</li>
-          <li>Give the farmer their email and password. They sign in from the “Sign in” link.</li>
+          <li>Give the farmer their email and that password. They sign in from the “Sign in” link.</li>
+          <li>
+            To give an existing account access to another farm, type its email under that farm below and
+            press “Link farmer”.
+          </li>
         </ol>
       </div>
 

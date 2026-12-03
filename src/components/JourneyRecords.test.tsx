@@ -1,24 +1,24 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { renderWithProviders } from '@/test/render'
 import JourneyRecords from './JourneyRecords'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 describe('JourneyRecords (public)', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({
-      public_journey_events: [
+    holder.api = createFakeApi({
+      journey: [
         { batch_code: 'AUX-KAR-001', event_type: 'delivered', occurred_on: '2026-11-10', location: 'Marikiti', note: null },
         { batch_code: 'AUX-KAR-001', event_type: 'collected', occurred_on: '2026-11-08', location: 'Karatina', note: null },
         { batch_code: 'AUX-KAR-002', event_type: 'packed', occurred_on: '2026-11-09', location: null, note: null },
       ],
-      public_farm_inputs: [{ batch_code: 'AUX-KAR-001', input_type: 'spray', applied_on: '2026-11-02' }],
+      farmInputs: [{ batch_code: 'AUX-KAR-001', input_type: 'spray', applied_on: '2026-11-02' }],
     })
   })
 

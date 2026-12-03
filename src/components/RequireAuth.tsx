@@ -9,10 +9,10 @@ interface Props {
 }
 
 export default function RequireAuth({ children, staffOnly = false }: Props) {
-  const { session, loading, rolesLoading, isStaff } = useAuth()
+  const { user, loading, isStaff } = useAuth()
   const location = useLocation()
 
-  if (loading || rolesLoading) {
+  if (loading) {
     return (
       <div className="container-page py-20 text-sm text-bark-soft" aria-live="polite">
         Checking your sign-in…
@@ -20,7 +20,7 @@ export default function RequireAuth({ children, staffOnly = false }: Props) {
     )
   }
 
-  if (!session) {
+  if (!user) {
     return <Navigate to="/auth" replace state={{ from: location.pathname }} />
   }
 

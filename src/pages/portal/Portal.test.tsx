@@ -1,21 +1,18 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { batchRow, farmA, farmB, renderWithProviders } from '@/test/render'
 import Portal from './Portal'
 
 const holder = vi.hoisted(() => ({
-  db: null as unknown as FakeDb,
+  api: null as unknown as FakeApi,
   auth: {} as Record<string, unknown>,
 }))
 
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: {
-    from: (table: string) => holder.db.from(table),
-    rpc: (name: string, args: unknown) => holder.db.rpc(name, args),
-  },
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 vi.mock('@/auth/useAuth', () => ({ useAuth: () => holder.auth }))
 
@@ -39,7 +36,7 @@ function signInAs(role: 'farmer' | 'staff' | 'unlinked') {
 
 describe('Portal', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({ production_batches: [ownBatch, otherBatch], farms: [farmA, farmB] })
+    holder.api = createFakeApi({ batches: [ownBatch, otherBatch], farms: [farmA, farmB] })
   })
 
   it('shows a farmer only their own farm’s batches, with no delete option', async () => {
@@ -60,16 +57,14 @@ describe('Portal', () => {
     await user.click(await screen.findByRole('button', { name: /Move to Growing/ }))
 
     await waitFor(() => {
-      const update = holder.db.calls.find((c) => c.op === 'update')
-      expect(update?.filters).toEqual({ id: 'b1' })
-      expect(update?.payload).toEqual({ stage: 'growing' })
+      expect(holder.api.writes()).toEqual([{ method: 'PATCH', path: '/api/batches/b1', body: { stage: 'growing' } }])
     })
   })
 
   it('fills in today’s harvest date when a batch reaches Harvested', async () => {
     signInAs('farmer')
-    holder.db = createFakeDb({
-      production_batches: [batchRow({ id: 'b1', stage: 'harvesting', farm_id: 'fa' })],
+    holder.api = createFakeApi({
+      batches: [batchRow({ id: 'b1', stage: 'harvesting', farm_id: 'fa' })],
       farms: [farmA],
     })
     const user = userEvent.setup()
@@ -78,17 +73,17 @@ describe('Portal', () => {
     await user.click(await screen.findByRole('button', { name: /Move to Harvested/ }))
 
     await waitFor(() => {
-      const update = holder.db.calls.find((c) => c.op === 'update')
-      expect(update?.payload).toMatchObject({ stage: 'harvested' })
-      expect(update?.payload).toHaveProperty('harvested_on')
+      const [update] = holder.api.writes()
+      expect(update?.body).toMatchObject({ stage: 'harvested' })
+      expect(update?.body).toHaveProperty('harvested_on')
     })
   })
 
   it('tells a farmer when a change is refused', async () => {
     signInAs('farmer')
-    holder.db = createFakeDb(
-      { production_batches: [ownBatch], farms: [farmA] },
-      { denyWrites: true },
+    holder.api = createFakeApi(
+      { batches: [ownBatch], farms: [farmA] },
+      { writeError: 'You are not allowed to change this batch.' },
     )
     const user = userEvent.setup()
     renderWithProviders(<Portal />)
@@ -111,8 +106,9 @@ describe('Portal', () => {
     await user.click(screen.getByRole('button', { name: 'Add batch' }))
 
     await waitFor(() => {
-      const insert = holder.db.calls.find((c) => c.op === 'insert')
-      expect(insert?.payload).toMatchObject({ farm_id: 'fa', crop: 'Broccoli', quantity_kg: 120 })
+      const [insert] = holder.api.writes()
+      expect(insert?.method).toBe('POST')
+      expect(insert?.body).toMatchObject({ farm_id: 'fa', crop: 'Broccoli', quantity_kg: 120 })
     })
   })
 
@@ -130,7 +126,7 @@ describe('Portal', () => {
     expect(deletes).toHaveLength(2)
     await user.click(deletes[0])
 
-    await waitFor(() => expect(holder.db.calls.some((c) => c.op === 'delete')).toBe(true))
+    await waitFor(() => expect(holder.api.writes()).toEqual([{ method: 'DELETE', path: '/api/batches/b1', body: undefined }]))
     confirm.mockRestore()
   })
 

@@ -1,9 +1,10 @@
-import { ArrowRight, Inbox, Plus, Sprout, Users } from 'lucide-react'
+import { ArrowRight, Inbox, KeyRound, Plus, Sprout, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import BatchForm from '@/components/BatchForm'
 import BatchRecords from '@/components/BatchRecords'
+import ChangePassword from '@/components/ChangePassword'
 import { useAdvanceBatch, useDeleteBatch, useSetBatchFlags } from '@/hooks/useBatchMutations'
 import { useBatches } from '@/hooks/useBatches'
 import { useFarms } from '@/hooks/useFarms'
@@ -74,6 +75,9 @@ export default function Portal() {
               </Link>
               <Link to="/portal/farms" className="btn btn-secondary">
                 <Users size={18} /> Farms &amp; farmers
+              </Link>
+              <Link to="/portal/accounts" className="btn btn-secondary">
+                <KeyRound size={18} /> Accounts
               </Link>
             </>
           )}
@@ -246,6 +250,10 @@ export default function Portal() {
           </div>
         </>
       )}
+
+      <div className="mt-12 border-t border-line pt-6">
+        <ChangePassword />
+      </div>
     </section>
   )
 }

@@ -6,22 +6,15 @@ import type { Plugin } from 'vite'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { site } from './src/config/site.ts'
-
-// One page per published blog post (files in content/blog that are not drafts).
-function blogPaths() {
-  const dir = path.resolve(import.meta.dirname, 'content/blog')
-  if (!fs.existsSync(dir)) return []
-  return fs
-    .readdirSync(dir)
-    .filter((f) => f.endsWith('.md') && !/^draft:\s*true\s*$/m.test(fs.readFileSync(path.join(dir, f), 'utf8')))
-    .map((f) => `/blog/${f.replace(/\.md$/, '')}`)
-}
+import { blogPages, readPosts } from './build-tools/blogSeo.ts'
 
 const publicPages = ['/', '/produce', '/traceability', '/tracker', '/blog', '/about', '/faq', '/work-with-us', '/contact', '/quote']
 
 // Fills in the website address (VITE_SITE_URL) where search engines and social previews need it,
 // and writes robots.txt and sitemap.xml into the build.
 function seoPlugin(siteUrl: string): Plugin {
+  const root = import.meta.dirname
+  let outDir = 'dist'
   const jsonLd = siteUrl
     ? `<script type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
@@ -43,6 +36,24 @@ function seoPlugin(siteUrl: string): Plugin {
 
   return {
     name: 'auxesis-seo',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    // After the build, write a ready-made page for the blog list and for every published post.
+    closeBundle() {
+      const indexPath = path.join(outDir, 'index.html')
+      if (!fs.existsSync(indexPath)) return
+      const pages = blogPages(
+        fs.readFileSync(indexPath, 'utf8'),
+        readPosts(root),
+        siteUrl,
+        'Grower guides, market reports and farmer profiles from Auxesis Fresh Produce.',
+      )
+      for (const [file, html] of Object.entries(pages)) {
+        fs.mkdirSync(path.dirname(path.join(outDir, file)), { recursive: true })
+        fs.writeFileSync(path.join(outDir, file), html)
+      }
+    },
     transformIndexHtml: (html) =>
       html.replaceAll('__SITE_URL__', siteUrl).replace('<!--JSON_LD-->', jsonLd),
     generateBundle() {
@@ -50,12 +61,18 @@ function seoPlugin(siteUrl: string): Plugin {
         'User-agent: *',
         'Disallow: /auth',
         'Disallow: /portal',
+        'Disallow: /api',
         ...(siteUrl ? [`Sitemap: ${siteUrl}/sitemap.xml`] : []),
       ]
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' })
 
       if (siteUrl) {
-        const urls = [...publicPages, ...blogPaths()].map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc></url>`)
+        const urls = [
+          ...publicPages.map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc></url>`),
+          ...readPosts(root).map(
+            (p) => `  <url><loc>${siteUrl}/blog/${p.slug}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`,
+          ),
+        ]
         const xml =
           '<?xml version="1.0" encoding="UTF-8"?>\n' +
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -74,6 +91,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), seoPlugin(siteUrl)],
     resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+    // While developing, the API runs separately (npm run dev:api) and the site forwards /api to it.
+    server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
     test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'], css: false },
   }
 })

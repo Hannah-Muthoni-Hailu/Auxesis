@@ -1,20 +1,20 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createFakeDb, type FakeDb } from '@/test/fakeDb'
+import { createFakeApi, type FakeApi } from '@/test/fakeApi'
 import { batchRow, farmA, farmB, renderWithProviders } from '@/test/render'
 import Tracker from './Tracker'
 
-const holder = vi.hoisted(() => ({ db: null as unknown as FakeDb }))
-vi.mock('@/lib/supabase', () => ({
-  isSupabaseConfigured: true,
-  supabase: { from: (table: string) => holder.db.from(table) },
+const holder = vi.hoisted(() => ({ api: null as unknown as FakeApi }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  api: (method: string, path: string, body?: unknown) => holder.api.request(method, path, body),
 }))
 
 describe('Farm tracker (public)', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({
-      production_batches: [
+    holder.api = createFakeApi({
+      batches: [
         batchRow({ id: '1', crop: 'English Cucumber', stage: 'ready_for_market', farm_id: 'fa', farms: farmA, quantity_kg: 1800 }),
         batchRow({ id: '2', crop: 'Chillies', batch_code: 'AUX-SAM-102', stage: 'harvesting', farm_id: 'fb', farms: farmB, quantity_kg: 350 }),
       ],
@@ -56,8 +56,8 @@ describe('Farm tracker (public)', () => {
 
 describe('Farm tracker: pipeline', () => {
   beforeEach(() => {
-    holder.db = createFakeDb({
-      production_batches: [
+    holder.api = createFakeApi({
+      batches: [
         batchRow({
           id: '1', batch_code: 'AUX-KAR-001', crop: 'English Cucumber', stage: 'harvesting',
           block: 'Greenhouse 2', farm_id: 'fa', farms: farmA,

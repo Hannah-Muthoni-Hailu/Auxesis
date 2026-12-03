@@ -1,13 +1,15 @@
-import type { Session, User } from '@supabase/supabase-js'
 import { createContext } from 'react'
 
+export interface AuthUser {
+  id: string
+  email: string
+}
+
 export interface AuthState {
-  session: Session | null
-  user: User | null
+  /** The signed-in person, or null when signed out. */
+  user: AuthUser | null
   /** True while we are still checking whether someone is signed in. */
   loading: boolean
-  /** True while we are still looking up the signed-in person's role. */
-  rolesLoading: boolean
   /** Auxesis team member: can manage every farm and batch. */
   isStaff: boolean
   /** Farms this account belongs to (farmers). */

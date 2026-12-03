@@ -7,7 +7,7 @@ const holder = vi.hoisted(() => ({ auth: {} as Record<string, unknown> }))
 vi.mock('@/auth/useAuth', () => ({ useAuth: () => holder.auth }))
 
 function setAuth(over: Record<string, unknown>) {
-  holder.auth = { session: { user: {} }, loading: false, rolesLoading: false, isStaff: false, ...over }
+  holder.auth = { user: { id: 'u1', email: 'a@example.com' }, loading: false, isStaff: false, ...over }
 }
 
 function renderAt(staffOnly: boolean) {
@@ -32,14 +32,14 @@ describe('RequireAuth', () => {
   beforeEach(() => setAuth({}))
 
   it('sends signed-out visitors to the sign-in page', () => {
-    setAuth({ session: null })
+    setAuth({ user: null })
     renderAt(false)
     expect(screen.getByText('Sign in page')).toBeInTheDocument()
     expect(screen.queryByText('Secret content')).not.toBeInTheDocument()
   })
 
   it('waits while checking who is signed in', () => {
-    setAuth({ loading: true, session: null })
+    setAuth({ loading: true, user: null })
     renderAt(false)
     expect(screen.getByText(/checking your sign-in/i)).toBeInTheDocument()
     expect(screen.queryByText('Sign in page')).not.toBeInTheDocument()
