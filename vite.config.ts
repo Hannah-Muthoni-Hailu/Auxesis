@@ -1,12 +1,23 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { site } from './src/config/site.ts'
 
-const publicPages = ['/', '/produce', '/traceability', '/tracker', '/stories', '/about', '/faq', '/work-with-us', '/stories', '/contact', '/quote']
+// One page per published blog post (files in content/blog that are not drafts).
+function blogPaths() {
+  const dir = path.resolve(import.meta.dirname, 'content/blog')
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.md') && !/^draft:\s*true\s*$/m.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .map((f) => `/blog/${f.replace(/\.md$/, '')}`)
+}
+
+const publicPages = ['/', '/produce', '/traceability', '/tracker', '/blog', '/about', '/faq', '/work-with-us', '/contact', '/quote']
 
 // Fills in the website address (VITE_SITE_URL) where search engines and social previews need it,
 // and writes robots.txt and sitemap.xml into the build.
@@ -44,7 +55,7 @@ function seoPlugin(siteUrl: string): Plugin {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' })
 
       if (siteUrl) {
-        const urls = publicPages.map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc></url>`)
+        const urls = [...publicPages, ...blogPaths()].map((p) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc></url>`)
         const xml =
           '<?xml version="1.0" encoding="UTF-8"?>\n' +
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

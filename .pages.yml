@@ -1,0 +1,53 @@
+# Page CMS settings (pagescms.org). Page CMS edits these files in GitHub; every save is a commit.
+media:
+  input: public/images/blog
+  output: /images/blog
+
+content:
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: content/blog
+    filename: "{primary}.md"
+    format: yaml-frontmatter
+    view:
+      fields: [title, date, tags, draft]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Meta description
+        type: text
+        required: true
+        description: Shown under the title in Google results. Aim for 150 to 160 characters.
+        options:
+          maxlength: 160
+      - name: date
+        label: Published date
+        type: date
+        required: true
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: cover
+        label: Cover image
+        type: image
+      - name: coverAlt
+        label: Cover image description
+        type: string
+        description: Describe the picture for people who cannot see it.
+      - name: draft
+        label: Draft (hide from the website)
+        type: boolean
+        default: false
+      - name: body
+        label: Text
+        type: rich-text

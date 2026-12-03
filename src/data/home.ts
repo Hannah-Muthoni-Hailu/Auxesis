@@ -43,10 +43,3 @@ export const marketBoard = [
   { item: 'Chillies', unit: 'KES per kg', price: null as number | null },
   { item: 'Butternuts', unit: 'KES per piece', price: null as number | null },
 ]
-
-// Placeholder story titles carried over from the Lovable site. Replace with real articles.
-export const stories = [
-  { tag: 'Farmers', title: 'Growing grade-A capsicum in Central Kenya', meta: 'Guide · 6 min' },
-  { tag: 'Market', title: 'Fresh produce outlook for November', meta: 'Market report · 3 min' },
-  { tag: 'Stories', title: 'Farmer profile: selling beyond the local broker', meta: 'Profile · 5 min' },
-]

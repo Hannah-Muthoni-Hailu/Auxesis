@@ -27,7 +27,7 @@ describe('faq data', () => {
   })
 
   it('only links to pages that exist', () => {
-    const pages = ['/', '/produce', '/traceability', '/tracker', '/stories', '/about', '/faq', '/work-with-us', '/contact', '/quote']
+    const pages = ['/', '/produce', '/traceability', '/tracker', '/blog', '/about', '/faq', '/work-with-us', '/contact', '/quote']
     for (const item of faqGroups.flatMap((g) => g.items)) {
       if (item.link) expect(pages).toContain(item.link.to.split('#')[0])
     }

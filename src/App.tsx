@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import NotFound from '@/components/NotFound'
 import RequireAuth from '@/components/RequireAuth'
@@ -10,7 +10,8 @@ import Home from '@/pages/Home'
 const Produce = lazy(() => import('@/pages/Produce'))
 const Traceability = lazy(() => import('@/pages/Traceability'))
 const Tracker = lazy(() => import('@/pages/Tracker'))
-const Stories = lazy(() => import('@/pages/Stories'))
+const Blog = lazy(() => import('@/pages/Blog'))
+const BlogPost = lazy(() => import('@/pages/BlogPost'))
 const About = lazy(() => import('@/pages/About'))
 const Contact = lazy(() => import('@/pages/Contact'))
 const Quote = lazy(() => import('@/pages/Quote'))
@@ -44,7 +45,9 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="quote" element={<Quote />} />
           <Route path="faq" element={<Faq />} />
-          <Route path="stories" element={<Stories />} />
+          <Route path="blog" element={<Blog />} />
+          <Route path="blog/:slug" element={<BlogPost />} />
+          <Route path="stories" element={<Navigate to="/blog" replace />} />
           <Route path="work-with-us" element={<WorkWithUs />} />
 
           {/* Sign-in and portal pages share one sign-in provider. */}

@@ -10,7 +10,7 @@ import Faq from '@/pages/Faq'
 import Home from '@/pages/Home'
 import Produce from '@/pages/Produce'
 import Quote from '@/pages/Quote'
-import Stories from '@/pages/Stories'
+import Blog from '@/pages/Blog'
 import Traceability from '@/pages/Traceability'
 import Tracker from '@/pages/Tracker'
 import WorkWithUs from '@/pages/WorkWithUs'
@@ -49,8 +49,8 @@ describe('every public page has Swahili text', () => {
     clearMissingTranslations()
   })
 
-  it('home, stories, about, contact, faq, produce, 404, work with us', async () => {
-    for (const node of [<Home />, <Stories />, <About />, <Contact />, <Faq />, <Produce />, <NotFound />, <WorkWithUs />]) {
+  it('home, blog, about, contact, faq, produce, 404, work with us', async () => {
+    for (const node of [<Home />, <Blog />, <About />, <Contact />, <Faq />, <Produce />, <NotFound />, <WorkWithUs />]) {
       const { unmount } = page(node)
       unmount()
     }
