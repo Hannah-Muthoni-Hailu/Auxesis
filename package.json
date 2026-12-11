@@ -16,7 +16,8 @@
     "db:seed:local": "wrangler d1 execute auxesis --local -c wrangler.dev.jsonc --file=db/seed.sql",
     "db:seed:remote": "wrangler d1 execute auxesis --remote --file=db/seed.sql",
     "staff:local": "node scripts/create-staff.mjs",
-    "staff:remote": "node scripts/create-staff.mjs --remote"
+    "staff:remote": "node scripts/create-staff.mjs --remote",
+    "db:backup": "node scripts/backup.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",

@@ -28,3 +28,6 @@ dist-ssr
 
 # Cloudflare tooling
 .wrangler
+
+# Database backups (contain personal details)
+backups

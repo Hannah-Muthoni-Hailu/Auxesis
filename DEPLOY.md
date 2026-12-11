@@ -97,6 +97,8 @@ In the Cloudflare dashboard, open your domain, then **Security > Settings**: set
 - **The only staff account lost its phone and recovery codes:** run this from the project folder, then sign in with the password alone:
   `npx wrangler d1 execute auxesis --remote --command "update users set totp_secret = null, totp_pending = null, totp_last_step = 0 where email = 'you@example.com'"`
 - **Make another staff member:** **Accounts > Create account**, tick *Auxesis staff*.
+- **Back up the database:** `npm run db:backup` saves a copy to the `backups` folder (never committed). It holds names, phone numbers and password hashes, so keep it private. Do this before any big change.
+- **Undo a mistake in the live data:** Cloudflare keeps 30 days of history. `npx wrangler d1 time-travel info auxesis` shows the current point; `npx wrangler d1 time-travel restore auxesis --timestamp=2026-12-11T08:00:00Z` rolls the whole database back to that time (and replaces everything since, so back up first).
 - **Look at the live data directly:** `npx wrangler d1 execute auxesis --remote --command "select * from farms"`.
 
 ## Troubleshooting
