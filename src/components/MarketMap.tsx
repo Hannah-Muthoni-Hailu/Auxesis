@@ -36,7 +36,7 @@ const places: Place[] = [
   {
     tab: 'Karatina farm',
     address: ['Our farm', 'Karatina, Nyeri County'],
-    hours: ['By appointment only'],
+    hours: ['Monday to Saturday', '4:00am – 6:00pm'],
     note: 'Call first so we can arrange your visit.',
     lat: -0.48225,
     lon: 37.12522,

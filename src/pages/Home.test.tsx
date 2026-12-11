@@ -28,7 +28,7 @@ describe('Home page structure', () => {
     const user = userEvent.setup()
     renderWithProviders(<Home />)
     await user.click(screen.getByRole('tab', { name: 'Karatina farm' }))
-    expect(screen.getByText('By appointment only')).toBeInTheDocument()
+    expect(screen.getByText('Call first so we can arrange your visit.')).toBeInTheDocument()
   })
 
   it('keeps the page short: no market board or placeholder stories', () => {
