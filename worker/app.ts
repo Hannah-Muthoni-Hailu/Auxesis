@@ -4,6 +4,7 @@ import { accountRoutes } from './routes-accounts.ts'
 import { authRoutes } from './routes-auth.ts'
 import { batchRoutes } from './routes-batches.ts'
 import { formRoutes } from './routes-forms.ts'
+import { priceRoutes } from './routes-prices.ts'
 import { recordRoutes } from './routes-records.ts'
 import { loadUser } from './session.ts'
 import type { AppEnv } from './types.ts'
@@ -28,6 +29,7 @@ export function createApp() {
   app.route('/api', recordRoutes)
   app.route('/api', formRoutes)
   app.route('/api', accountRoutes)
+  app.route('/api', priceRoutes)
 
   app.notFound((c) => c.json({ error: 'Not found' }, 404))
   app.onError((err, c) => {

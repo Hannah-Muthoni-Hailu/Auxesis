@@ -21,6 +21,8 @@ const AuthShell = lazy(() => import('@/auth/AuthShell'))
 const Auth = lazy(() => import('@/pages/Auth'))
 const Portal = lazy(() => import('@/pages/portal/Portal'))
 const Farms = lazy(() => import('@/pages/portal/Farms'))
+const Prices = lazy(() => import('@/pages/portal/Prices'))
+const AlertCancel = lazy(() => import('@/pages/AlertCancel'))
 const Accounts = lazy(() => import('@/pages/portal/Accounts'))
 const Enquiries = lazy(() => import('@/pages/portal/Enquiries'))
 const Registrations = lazy(() => import('@/pages/portal/Registrations'))
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="produce" element={<Produce />} />
           <Route path="traceability" element={<Traceability />} />
           <Route path="tracker" element={<Tracker />} />
+          <Route path="alerts/cancel" element={<AlertCancel />} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           <Route path="quote" element={<Quote />} />
@@ -75,6 +78,14 @@ export default function App() {
               element={
                 <RequireAuth staffOnly>
                   <Accounts />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="portal/prices"
+              element={
+                <RequireAuth staffOnly>
+                  <Prices />
                 </RequireAuth>
               }
             />

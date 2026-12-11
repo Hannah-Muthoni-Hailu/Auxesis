@@ -7,7 +7,14 @@ import { TestD1 } from './d1.ts'
 export const PASSWORD = 'correct-horse-battery'
 const hashPromise = hashPassword(PASSWORD)
 
-const migrations = fs.readFileSync(path.join(import.meta.dirname, '../../migrations/0001_init.sql'), 'utf8')
+// Every migration, in order, exactly as Cloudflare applies them.
+const migrationsDir = path.join(import.meta.dirname, '../../migrations')
+const migrations = fs
+  .readdirSync(migrationsDir)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .map((f) => fs.readFileSync(path.join(migrationsDir, f), 'utf8'))
+  .join('\n')
 
 export type Json = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -16,10 +23,12 @@ export class Client {
   cookie = ''
   private app: ReturnType<typeof createApp>
   private db: TestD1
+  private env: Record<string, string>
 
-  constructor(app: ReturnType<typeof createApp>, db: TestD1) {
+  constructor(app: ReturnType<typeof createApp>, db: TestD1, env: Record<string, string> = {}) {
     this.app = app
     this.db = db
+    this.env = env
   }
 
   async call(method: string, url: string, json?: unknown, headers: Record<string, string> = {}) {
@@ -30,7 +39,7 @@ export class Client {
         headers: { ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...(this.cookie ? { cookie: this.cookie } : {}), ...headers },
         body: json !== undefined ? JSON.stringify(json) : undefined,
       },
-      { DB: this.db },
+      { DB: this.db, ...this.env },
     )
     const set = res.headers.get('set-cookie')
     if (set) this.cookie = set.startsWith('aux_session=;') || /max-age=0/i.test(set) ? '' : set.split(';')[0]
@@ -49,7 +58,7 @@ export class Client {
   }
 }
 
-export async function setupWorld() {
+export async function setupWorld(env: Record<string, string> = {}) {
   const db = new TestD1()
   db.exec(migrations)
   const app = createApp()
@@ -73,7 +82,7 @@ export async function setupWorld() {
     db.prepare("insert into batch_events (batch_id, stage, occurred_on) values ('batch-a', 'planted', '2026-08-01')"),
   ])
 
-  const client = () => new Client(app, db)
+  const client = () => new Client(app, db, env)
   const as = async (email: string) => {
     const c = client()
     await c.signIn(email)

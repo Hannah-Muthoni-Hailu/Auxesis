@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import BatchCard from '@/components/BatchCard'
 import { cropNames } from '@/data/products'
 import MarketBoard from '@/components/MarketBoard'
+import PriceAlertForm from '@/components/PriceAlertForm'
 import PageHeader from '@/components/PageHeader'
 import { useBatches } from '@/hooks/useBatches'
 import { useT } from '@/i18n'
@@ -142,6 +143,9 @@ export default function Tracker() {
       </section>
       <section className="container-x mt-24">
         <MarketBoard />
+        <div className="mt-8 max-w-2xl">
+          <PriceAlertForm />
+        </div>
       </section>
     </>
   )

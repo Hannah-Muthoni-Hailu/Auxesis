@@ -3,6 +3,7 @@ import { CheckCircle2, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Field from '@/components/Field'
+import HumanCheck from '@/components/HumanCheck'
 import { site, whatsappLink } from '@/config/site'
 import { useSubmitEnquiry } from '@/hooks/useEnquiries'
 import { useT } from '@/i18n'
@@ -164,6 +165,7 @@ export default function QuoteForm({ initialCrop }: Props) {
         </p>
       )}
 
+      <HumanCheck />
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={submit.isPending}>
         {submit.isPending ? t('Sending…') : t('Request a quote')}
       </button>

@@ -1,5 +1,12 @@
 export interface Env {
   DB: D1Database
+  // Optional: text-message sending through Africa's Talking. Without these, alerts that fire wait in the
+  // staff portal to be sent by WhatsApp instead. AT_API_KEY is a secret (npx wrangler secret put AT_API_KEY).
+  AT_API_KEY?: string
+  AT_USERNAME?: string
+  AT_SENDER_ID?: string
+  // Optional: Cloudflare Turnstile secret key. A secret (npx wrangler secret put TURNSTILE_SECRET).
+  TURNSTILE_SECRET?: string
 }
 
 export interface SessionUser {

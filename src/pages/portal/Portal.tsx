@@ -1,4 +1,4 @@
-import { ArrowRight, Inbox, KeyRound, Plus, Sprout, Users } from 'lucide-react'
+import { ArrowRight, BellRing, Inbox, KeyRound, Plus, Sprout, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
@@ -75,6 +75,9 @@ export default function Portal() {
               </Link>
               <Link to="/portal/farms" className="btn btn-secondary">
                 <Users size={18} /> Farms &amp; farmers
+              </Link>
+              <Link to="/portal/prices" className="btn btn-secondary">
+                <BellRing size={18} /> Prices &amp; alerts
               </Link>
               <Link to="/portal/accounts" className="btn btn-secondary">
                 <KeyRound size={18} /> Accounts

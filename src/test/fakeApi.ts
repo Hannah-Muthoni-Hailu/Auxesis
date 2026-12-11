@@ -19,6 +19,9 @@ export interface FakeData {
   journey?: Row[]
   farmInputs?: Row[]
   users?: Row[]
+  marketPrices?: Row[]
+  priceAlerts?: Row[]
+  smsConfigured?: boolean
 }
 
 export interface FakeApiOptions {
@@ -35,6 +38,7 @@ export function createFakeApi(data: FakeData = {}, options: FakeApiOptions = {})
     calls.push({ method, path, body })
     if (method !== 'GET') {
       if (options.writeError !== undefined) throw new ApiError(options.status ?? 403, options.writeError)
+      if (path === '/api/price-alerts' && method === 'POST') return { id: 'alert-1', cancelToken: 'secret-cancel-token-123' }
       return { ok: true }
     }
 
@@ -52,6 +56,8 @@ export function createFakeApi(data: FakeData = {}, options: FakeApiOptions = {})
     if (path === '/api/enquiries') return data.enquiries ?? []
     if (path === '/api/registrations') return data.registrations ?? []
     if (path === '/api/users') return data.users ?? []
+    if (path === '/api/market-prices') return data.marketPrices ?? []
+    if (path === '/api/price-alerts') return { smsConfigured: data.smsConfigured ?? false, alerts: data.priceAlerts ?? [] }
     return null
   }
 

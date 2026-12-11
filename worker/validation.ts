@@ -15,7 +15,7 @@ export const CROPS = [
   'Zucchini',
 ] as const
 
-export function fail(status: 400 | 401 | 403 | 404 | 409 | 429, message: string): never {
+export function fail(status: 400 | 401 | 403 | 404 | 409 | 429 | 503, message: string): never {
   throw new HTTPException(status, { message })
 }
 
@@ -95,6 +95,28 @@ export const registrationSchema = z.object({
   volume: optionalText(120),
   message: optionalText(2000),
 })
+
+// ---- Market prices and price alerts
+
+/** A Kenyan mobile number in any common spelling (0712…, +254712…, 712…) as 2547…, or null. */
+export function normaliseKenyanMobile(raw: string): string | null {
+  const m = /^(?:\+?254|0)?([17]\d{8})$/.exec(raw.replace(/[\s\-()]/g, ''))
+  return m ? `254${m[1]}` : null
+}
+
+export const cropSchema = z.enum(CROPS)
+export const unitFor = (crop: (typeof CROPS)[number]) => (crop === 'Butternuts' ? 'piece' : 'kg')
+
+export const setPriceSchema = z.object({ price_kes: z.number().int().min(1, 'Enter a price').max(100_000, 'That price looks too high') })
+
+export const priceAlertSchema = z.object({
+  crop: cropSchema,
+  direction: z.enum(['above', 'below']),
+  target_kes: z.number().int().min(1, 'Enter a price').max(100_000, 'That price looks too high'),
+  phone: z.string().trim().refine((v) => normaliseKenyanMobile(v) !== null, 'Enter a Kenyan mobile number, for example 0712 345 678'),
+})
+
+export const cancelAlertSchema = z.object({ token: z.string().min(10).max(100) })
 
 // ---- Farms and accounts
 

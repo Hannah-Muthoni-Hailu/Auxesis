@@ -1,21 +1,14 @@
-import { Hono, type Context } from 'hono'
-import { clientIp, recordHit, requireStaff, tooMany } from './session.ts'
+import { Hono } from 'hono'
+import { requireStaff, throttleForm as throttle } from './session.ts'
 import type { AppEnv } from './types.ts'
+import { verifyHuman } from './turnstile.ts'
 import { body, clean, enquirySchema, fail, registrationSchema } from './validation.ts'
-
-const PER_HOUR = 10
 
 export const formRoutes = new Hono<AppEnv>()
 
-// Anyone may send a form, but not more than a few an hour from one place. Nothing is sent back.
-async function throttle(c: Context<AppEnv>) {
-  const key = `form:${clientIp(c)}`
-  if (await tooMany(c.env.DB, key, PER_HOUR, 3600)) fail(429, 'Too many messages from this connection. Please try again later, or send us a WhatsApp message.')
-  await recordHit(c.env.DB, key)
-}
-
 formRoutes.post('/enquiries', async (c) => {
   await throttle(c)
+  await verifyHuman(c)
   const d = clean(await body(c, enquirySchema))
   await c.env.DB.prepare(
     'insert into enquiries (id, name, phone, email, crop, quantity, delivery_point, message) values (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -25,6 +18,7 @@ formRoutes.post('/enquiries', async (c) => {
 
 formRoutes.post('/registrations', async (c) => {
   await throttle(c)
+  await verifyHuman(c)
   const d = clean(await body(c, registrationSchema))
   await c.env.DB.prepare(
     'insert into farmer_registrations (id, name, phone, county, crops, volume, message) values (?, ?, ?, ?, ?, ?, ?)',

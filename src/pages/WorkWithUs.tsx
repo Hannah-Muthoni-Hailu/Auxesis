@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import HumanCheck from '@/components/HumanCheck'
 import PageHeader from '@/components/PageHeader'
 import { useSubmitEnquiry } from '@/hooks/useEnquiries'
 import { useSubmitRegistration } from '@/hooks/useFarmerRegistrations'
@@ -75,6 +76,9 @@ function WorkForm({ eyebrow, title, text, fields, onSend }: FormProps) {
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${eyebrow}-website`}>{t('Leave this empty')}</label>
         <input id={`${eyebrow}-website`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </div>
+      <div className="mt-4">
+        <HumanCheck />
       </div>
       <button
         disabled={status === 'sending'}
