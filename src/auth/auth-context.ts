@@ -14,8 +14,15 @@ export interface AuthState {
   isStaff: boolean
   /** Farms this account belongs to (farmers). */
   farmIds: string[]
-  signIn: (email: string, password: string) => Promise<string | null>
+  /** Sign-in codes are switched on for this account. */
+  twoFactor: boolean
+  /** Checks the password. Either signs in, asks for a code (`challenge`), or says what went wrong. */
+  signIn: (email: string, password: string) => Promise<SignInResult>
+  /** Second step: the code from the authenticator app, or a recovery code. Returns a problem, or null on success. */
+  signInWithCode: (challenge: string, code: string) => Promise<string | null>
   signOut: () => Promise<void>
 }
+
+export type SignInResult = { ok: true } | { challenge: string } | { error: string }
 
 export const AuthContext = createContext<AuthState | null>(null)

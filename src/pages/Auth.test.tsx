@@ -7,7 +7,10 @@ import Auth from './Auth'
 const holder = vi.hoisted(() => ({ auth: {} as Record<string, unknown> }))
 vi.mock('@/auth/useAuth', () => ({ useAuth: () => holder.auth }))
 
-const signIn = vi.fn<(email: string, password: string) => Promise<string | null>>()
+import type { SignInResult } from '@/auth/auth-context'
+
+const signIn = vi.fn<(email: string, password: string) => Promise<SignInResult>>()
+const signInWithCode = vi.fn<(challenge: string, code: string) => Promise<string | null>>()
 
 function renderAuth() {
   return render(
@@ -23,7 +26,8 @@ function renderAuth() {
 describe('Sign-in page', () => {
   beforeEach(() => {
     signIn.mockReset()
-    holder.auth = { user: null, loading: false, signIn }
+    signInWithCode.mockReset()
+    holder.auth = { user: null, loading: false, signIn, signInWithCode }
   })
 
   it('has no sign-up option, only sign-in', () => {
@@ -34,7 +38,7 @@ describe('Sign-in page', () => {
   })
 
   it('shows a clear message for a wrong password', async () => {
-    signIn.mockResolvedValue('Wrong email or password.')
+    signIn.mockResolvedValue({ error: 'Wrong email or password.' })
     const user = userEvent.setup()
     renderAuth()
 
@@ -48,7 +52,7 @@ describe('Sign-in page', () => {
   })
 
   it('goes to the portal after a successful sign-in', async () => {
-    signIn.mockResolvedValue(null)
+    signIn.mockResolvedValue({ ok: true })
     const user = userEvent.setup()
     renderAuth()
 
@@ -60,8 +64,48 @@ describe('Sign-in page', () => {
   })
 
   it('skips the form when already signed in', () => {
-    holder.auth = { user: { id: 'u1', email: 'farmer@example.com' }, loading: false, signIn }
+    holder.auth = { user: { id: 'u1', email: 'farmer@example.com' }, loading: false, signIn, signInWithCode }
     renderAuth()
     expect(screen.getByText('Portal page')).toBeInTheDocument()
+  })
+
+  it('asks for the code when the account has sign-in codes, then goes to the portal', async () => {
+    signIn.mockResolvedValue({ challenge: 'pass-123' })
+    signInWithCode.mockResolvedValue(null)
+    const user = userEvent.setup()
+    renderAuth()
+
+    await user.type(screen.getByLabelText('Email'), 'staff@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct-password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByLabelText('Sign-in code')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+    expect(screen.queryByText('Portal page')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Sign-in code'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Confirm code' }))
+
+    expect(signInWithCode).toHaveBeenCalledWith('pass-123', '123456')
+    await waitFor(() => expect(screen.getByText('Portal page')).toBeInTheDocument())
+  })
+
+  it('shows a wrong code and lets the person try again, and goes back to the password when the attempt ends', async () => {
+    signIn.mockResolvedValue({ challenge: 'pass-123' })
+    signInWithCode.mockResolvedValueOnce('That code is not right.').mockResolvedValueOnce('Too many wrong codes. Please enter your password again.')
+    const user = userEvent.setup()
+    renderAuth()
+
+    await user.type(screen.getByLabelText('Email'), 'staff@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct-password')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await user.type(await screen.findByLabelText('Sign-in code'), '000000')
+    await user.click(screen.getByRole('button', { name: 'Confirm code' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('That code is not right.')
+    expect(screen.getByLabelText('Sign-in code')).toHaveValue('')
+
+    await user.type(screen.getByLabelText('Sign-in code'), '111111')
+    await user.click(screen.getByRole('button', { name: 'Confirm code' }))
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('enter your password again')
   })
 })

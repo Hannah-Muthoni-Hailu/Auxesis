@@ -13,6 +13,8 @@ export interface SessionUser {
   id: string
   email: string
   isStaff: boolean
+  /** Sign-in codes are switched on for this account. */
+  twoFactor: boolean
   /** Farms this account belongs to (farmers). */
   farmIds: string[]
 }

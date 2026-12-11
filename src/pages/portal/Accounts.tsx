@@ -1,8 +1,9 @@
-import { ArrowLeft, KeyRound, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowLeft, KeyRound, RefreshCw, ShieldOff, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import { useAccounts, useCreateAccount, useDeleteAccount, useSetTemporaryPassword, type Account } from '@/hooks/useAccounts'
+import { useResetTwoFactor } from '@/hooks/useTwoFactor'
 import { useFarms } from '@/hooks/useFarms'
 import { errorMessage } from '@/lib/errors'
 import { generatePassword } from '@/lib/password'
@@ -109,7 +110,8 @@ function CreateAccountForm({ onCreated }: { onCreated: (email: string, password:
 function AccountRow({ account, farmNames, isMe, onReset }: { account: Account; farmNames: string[]; isMe: boolean; onReset: (email: string, password: string) => void }) {
   const setPassword = useSetTemporaryPassword()
   const remove = useDeleteAccount()
-  const error = setPassword.error ?? remove.error
+  const resetCodes = useResetTwoFactor()
+  const error = setPassword.error ?? remove.error ?? resetCodes.error
 
   return (
     <li className="card space-y-2 p-4">
@@ -121,6 +123,7 @@ function AccountRow({ account, farmNames, isMe, onReset }: { account: Account; f
           </p>
           <p className="text-sm text-bark-soft">
             {account.isStaff ? 'Auxesis staff' : farmNames.length > 0 ? `Farmer · ${farmNames.join(', ')}` : 'Farmer · not linked to a farm yet'}
+            {account.twoFactor ? ' · sign-in codes on' : ' · no sign-in codes'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -136,6 +139,19 @@ function AccountRow({ account, farmNames, isMe, onReset }: { account: Account; f
           >
             <KeyRound size={16} /> New password
           </button>
+          {!isMe && account.twoFactor && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={resetCodes.isPending}
+              onClick={() => {
+                if (!window.confirm(`Turn off sign-in codes for ${account.email}? Do this only if they lost their phone and recovery codes. They will be signed out everywhere.`)) return
+                resetCodes.mutate(account.id)
+              }}
+            >
+              <ShieldOff size={16} /> Reset codes
+            </button>
+          )}
           {!isMe && (
             <button
               type="button"

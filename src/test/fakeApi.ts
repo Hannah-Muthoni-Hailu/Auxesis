@@ -38,6 +38,8 @@ export function createFakeApi(data: FakeData = {}, options: FakeApiOptions = {})
     calls.push({ method, path, body })
     if (method !== 'GET') {
       if (options.writeError !== undefined) throw new ApiError(options.status ?? 403, options.writeError)
+      if (path === '/api/auth/2fa/setup') return { secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Auxesis%3Aa%40b.c?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' }
+      if (path === '/api/auth/2fa/enable') return { recoveryCodes: ['AAAAA-BBBBB', 'CCCCC-DDDDD', 'EEEEE-FFFFF', 'GGGGG-HHHHH', 'JJJJJ-KKKKK', 'LLLLL-MMMMM', 'NNNNN-PPPPP', 'QQQQQ-RRRRR', 'SSSSS-TTTTT', 'UUUUU-VVVVV'] }
       if (path === '/api/price-alerts' && method === 'POST') return { id: 'alert-1', cancelToken: 'secret-cancel-token-123' }
       return { ok: true }
     }
@@ -56,6 +58,7 @@ export function createFakeApi(data: FakeData = {}, options: FakeApiOptions = {})
     if (path === '/api/enquiries') return data.enquiries ?? []
     if (path === '/api/registrations') return data.registrations ?? []
     if (path === '/api/users') return data.users ?? []
+    if (path === '/api/auth/2fa/recovery-codes') return { remaining: 10 }
     if (path === '/api/market-prices') return data.marketPrices ?? []
     if (path === '/api/price-alerts') return { smsConfigured: data.smsConfigured ?? false, alerts: data.priceAlerts ?? [] }
     return null

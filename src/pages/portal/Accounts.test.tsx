@@ -14,7 +14,7 @@ vi.mock('@/auth/useAuth', () => ({ useAuth: () => ({ user: { id: 'u-staff', emai
 
 const users = [
   { id: 'u-staff', email: 'staff@example.com', isStaff: true, createdAt: '2026-10-01T00:00:00Z', farmIds: [] },
-  { id: 'u-a', email: 'farmer.a@example.com', isStaff: false, createdAt: '2026-10-02T00:00:00Z', farmIds: ['fa'] },
+  { id: 'u-a', email: 'farmer.a@example.com', isStaff: false, twoFactor: true, createdAt: '2026-10-02T00:00:00Z', farmIds: ['fa'] },
   { id: 'u-new', email: 'new@example.com', isStaff: false, createdAt: '2026-10-03T00:00:00Z', farmIds: [] },
 ]
 
@@ -102,5 +102,19 @@ describe('Accounts (staff)', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('An account with that email already exists')
     expect(screen.queryByText(/Give these sign-in details/)).not.toBeInTheDocument()
+  })
+
+  it('shows who has sign-in codes and lets staff reset someone else’s, but not their own', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderWithProviders(<Accounts />)
+    const farmer = (await screen.findByText('farmer.a@example.com')).closest('li')!
+    expect(farmer).toHaveTextContent('sign-in codes on')
+    expect(screen.getByText('new@example.com').closest('li')).toHaveTextContent('no sign-in codes')
+    expect(within(screen.getByText('staff@example.com').closest('li')!).queryByRole('button', { name: /Reset codes/ })).not.toBeInTheDocument()
+    expect(within(screen.getByText('new@example.com').closest('li')!).queryByRole('button', { name: /Reset codes/ })).not.toBeInTheDocument()
+
+    await user.click(within(farmer).getByRole('button', { name: /Reset codes/ }))
+    expect(holder.api.writes()).toContainEqual({ method: 'POST', path: '/api/users/u-a/2fa/reset', body: undefined })
   })
 })

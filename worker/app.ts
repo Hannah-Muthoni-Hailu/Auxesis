@@ -5,6 +5,7 @@ import { authRoutes } from './routes-auth.ts'
 import { batchRoutes } from './routes-batches.ts'
 import { formRoutes } from './routes-forms.ts'
 import { priceRoutes } from './routes-prices.ts'
+import { twoFactorRoutes } from './routes-2fa.ts'
 import { recordRoutes } from './routes-records.ts'
 import { loadUser } from './session.ts'
 import type { AppEnv } from './types.ts'
@@ -25,6 +26,7 @@ export function createApp() {
   app.use('/api/*', loadUser)
 
   app.route('/api/auth', authRoutes)
+  app.route('/api/auth/2fa', twoFactorRoutes)
   app.route('/api/batches', batchRoutes)
   app.route('/api', recordRoutes)
   app.route('/api', formRoutes)

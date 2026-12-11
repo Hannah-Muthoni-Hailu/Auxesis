@@ -74,14 +74,15 @@ accountRoutes.delete('/farms/:id/members/:userId', async (c) => {
 accountRoutes.get('/users', async (c) => {
   requireStaff(c)
   const [users, members] = await c.env.DB.batch([
-    c.env.DB.prepare('select id, email, is_staff, created_at from users order by email'),
+    c.env.DB.prepare('select id, email, is_staff, totp_secret is not null as two_factor, created_at from users order by email'),
     c.env.DB.prepare('select user_id, farm_id from farm_members'),
   ])
   return c.json(
-    (users.results as { id: string; email: string; is_staff: number; created_at: string }[]).map((u) => ({
+    (users.results as { id: string; email: string; is_staff: number; two_factor: number; created_at: string }[]).map((u) => ({
       id: u.id,
       email: u.email,
       isStaff: u.is_staff === 1,
+      twoFactor: u.two_factor === 1,
       createdAt: u.created_at,
       farmIds: (members.results as { user_id: string; farm_id: string }[]).filter((m) => m.user_id === u.id).map((m) => m.farm_id),
     })),
@@ -111,6 +112,18 @@ accountRoutes.post('/users/:id/password', async (c) => {
   const result = await c.env.DB.prepare('update users set password_hash = ? where id = ?').bind(await hashPassword(password), id).run()
   if (!result.meta.changes) fail(404, 'Account not found')
   await endAllSessions(c, id)
+  return c.json({ ok: true })
+})
+
+// Someone lost their phone and has no recovery codes: staff switch their sign-in codes off and sign them out
+// everywhere. They can turn codes on again themselves after signing in.
+accountRoutes.post('/users/:id/2fa/reset', async (c) => {
+  const me = requireStaff(c)
+  const id = c.req.param('id')
+  if (id === me.id) fail(400, 'Use "Turn off sign-in codes" on your own portal page')
+  const result = await c.env.DB.prepare('update users set totp_secret = null, totp_pending = null, totp_last_step = 0 where id = ?').bind(id).run()
+  if (!result.meta.changes) fail(404, 'Account not found')
+  await c.env.DB.batch([c.env.DB.prepare('delete from recovery_codes where user_id = ?').bind(id), c.env.DB.prepare('delete from sessions where user_id = ?').bind(id)])
   return c.json({ ok: true })
 })
 

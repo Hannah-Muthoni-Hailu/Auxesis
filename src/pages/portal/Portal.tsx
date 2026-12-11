@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/useAuth'
 import BatchForm from '@/components/BatchForm'
 import BatchRecords from '@/components/BatchRecords'
 import ChangePassword from '@/components/ChangePassword'
+import TwoFactor from '@/components/TwoFactor'
 import { useAdvanceBatch, useDeleteBatch, useSetBatchFlags } from '@/hooks/useBatchMutations'
 import { useBatches } from '@/hooks/useBatches'
 import { useFarms } from '@/hooks/useFarms'
@@ -255,7 +256,10 @@ export default function Portal() {
       )}
 
       <div className="mt-12 border-t border-line pt-6">
-        <ChangePassword />
+        <div className="space-y-4">
+          <ChangePassword />
+          <TwoFactor />
+        </div>
       </div>
     </section>
   )

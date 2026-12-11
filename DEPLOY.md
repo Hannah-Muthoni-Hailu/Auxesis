@@ -92,6 +92,10 @@ In the Cloudflare dashboard, open your domain, then **Security > Settings**: set
 
 - **A farmer needs an account:** sign in, **My batches > Accounts > Create account**. Pass on the temporary password yourself.
 - **A farmer forgot their password:** **Accounts > New password**. No email is sent.
+- **Sign-in codes:** anyone can turn them on at the bottom of their portal page (an authenticator app, plus 10 recovery codes). Staff are strongly encouraged to.
+- **Someone lost their phone and recovery codes:** another staff member opens **Accounts > Reset codes** next to their name. They are signed out, and can turn codes on again after signing in.
+- **The only staff account lost its phone and recovery codes:** run this from the project folder, then sign in with the password alone:
+  `npx wrangler d1 execute auxesis --remote --command "update users set totp_secret = null, totp_pending = null, totp_last_step = 0 where email = 'you@example.com'"`
 - **Make another staff member:** **Accounts > Create account**, tick *Auxesis staff*.
 - **Look at the live data directly:** `npx wrangler d1 execute auxesis --remote --command "select * from farms"`.
 

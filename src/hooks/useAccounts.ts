@@ -5,6 +5,7 @@ export interface Account {
   id: string
   email: string
   isStaff: boolean
+  twoFactor?: boolean
   createdAt: string
   farmIds: string[]
 }

@@ -10,7 +10,7 @@ beforeEach(async () => {
 describe('sign-in', () => {
   it('signs in, says who you are, and signs out', async () => {
     const c = w.client()
-    expect((await c.get('/api/auth/me')).data).toEqual({ user: null, isStaff: false, farmIds: [] })
+    expect((await c.get('/api/auth/me')).data).toEqual({ user: null, isStaff: false, twoFactor: false, farmIds: [] })
     const login = await c.signIn('farmer.a@auxesis.test')
     expect(login.data).toMatchObject({ isStaff: false, farmIds: ['farm-a'] })
     expect((await c.get('/api/auth/me')).data).toMatchObject({ user: { email: 'farmer.a@auxesis.test' } })

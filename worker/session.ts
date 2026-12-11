@@ -42,14 +42,14 @@ export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   const token = getCookie(c, COOKIE)
   if (token) {
     const row = await c.env.DB.prepare(
-      `select u.id, u.email, u.is_staff from sessions s join users u on u.id = s.user_id
+      `select u.id, u.email, u.is_staff, u.totp_secret is not null as two_factor from sessions s join users u on u.id = s.user_id
        where s.id = ? and s.expires_at > ?`,
     )
       .bind(await hashToken(token), new Date().toISOString())
-      .first<{ id: string; email: string; is_staff: number }>()
+      .first<{ id: string; email: string; is_staff: number; two_factor: number }>()
     if (row) {
       const farms = await c.env.DB.prepare('select farm_id from farm_members where user_id = ?').bind(row.id).all<{ farm_id: string }>()
-      user = { id: row.id, email: row.email, isStaff: row.is_staff === 1, farmIds: farms.results.map((f) => f.farm_id) }
+      user = { id: row.id, email: row.email, isStaff: row.is_staff === 1, twoFactor: row.two_factor === 1, farmIds: farms.results.map((f) => f.farm_id) }
     }
   }
   c.set('user', user)
