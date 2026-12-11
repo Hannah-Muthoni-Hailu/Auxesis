@@ -1,19 +1,23 @@
-import { Sprout } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { site } from '@/config/site'
 import { useT } from '@/i18n'
 
-export default function Logo() {
+// The name is set in a script face so it reads as a wordmark. `onDark` is for the footer.
+export default function Logo({ onDark = false }: { onDark?: boolean }) {
   const t = useT()
   return (
-    <Link to="/" className="flex items-center gap-3" aria-label={t('{name} home', { name: `${site.name} ${site.tagline}` })}>
-      <span className="grid h-9 w-9 place-items-center rounded-lg bg-sun text-foreground">
-        <Sprout className="h-5 w-5" />
+    <Link
+      to="/"
+      className="inline-flex items-baseline gap-2"
+      aria-label={t('{name} home', { name: `${site.name} ${site.tagline}` })}
+    >
+      <span
+        className={`font-logo text-[2.1rem] leading-none ${onDark ? 'text-white' : 'text-primary'}`}
+        style={{ fontFamily: 'var(--font-logo)' }}
+      >
+        {site.name}
       </span>
-      <span className="leading-tight">
-        <span className="block font-display text-lg font-bold">{site.name}</span>
-        <span className="block font-tagline text-[13px] font-semibold text-muted-foreground">{t(site.tagline)}</span>
-      </span>
+      <span className={`text-[0.95rem] ${onDark ? 'text-white/85' : 'text-foreground'}`}>{t(site.tagline)}</span>
     </Link>
   )
 }

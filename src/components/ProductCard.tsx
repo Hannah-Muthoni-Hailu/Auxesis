@@ -14,8 +14,8 @@ export default function ProductCard({ product, showDetails = false }: Props) {
   const [hasPhoto, setHasPhoto] = useState(true)
 
   return (
-    <article className="card overflow-hidden">
-      <div className="relative h-36 w-full" style={{ backgroundColor: product.color }}>
+    <article className="card flex h-full flex-col overflow-hidden">
+      <div className="relative aspect-[4/3] w-full" style={{ backgroundColor: product.color }}>
         {hasPhoto && (
           <img
             src={`/images/produce/${product.slug}.jpg`}
@@ -26,18 +26,18 @@ export default function ProductCard({ product, showDetails = false }: Props) {
           />
         )}
       </div>
-      <div className="space-y-2 p-5">
-        <h3 className="text-lg font-semibold">{t(product.name)}</h3>
-        <p className="text-sm text-bark-soft">{t(product.blurb)}</p>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <h3 className="text-2xl">{t(product.name)}</h3>
+        <p className="flex-1 text-muted-foreground">{t(product.blurb)}</p>
         {showDetails && (
           <>
-            <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-olive-dark">
+            <p className="eyebrow pt-1">
               {t(product.method)}
             </p>
-            <p className="text-xs text-bark-soft">{t(product.packNote)}</p>
+            <p className="text-sm text-muted-foreground">{t(product.packNote)}</p>
             <Link
               to={`/quote?crop=${encodeURIComponent(product.name)}`}
-              className="inline-block pt-1 text-sm font-semibold text-olive-dark hover:underline"
+              className="btn btn-secondary mt-4 self-center"
             >
               {t('Request a quote')}
             </Link>

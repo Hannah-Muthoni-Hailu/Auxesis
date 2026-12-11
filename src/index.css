@@ -1,16 +1,47 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/playfair-display.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/lora.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lobster";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lobster.woff2") format("woff2");
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-tagline: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --font-sans: "Lora", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-tagline: "Lora", Georgia, serif;
+  --font-logo: "Lobster", "Playfair Display", cursive;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -34,20 +65,20 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.975 0.014 85);
-  --cream-dark: oklch(0.935 0.025 85);
-  --foreground: oklch(0.29 0.045 70);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.57 0.13 125);
-  --olive-dark: oklch(0.5 0.12 125);
-  --primary-foreground: oklch(1 0 0);
-  --sun: oklch(0.7 0.15 65);
-  --sun-dark: oklch(0.62 0.14 62);
-  --muted: oklch(0.935 0.025 85);
-  --muted-foreground: oklch(0.47 0.04 70);
-  --border: oklch(0.89 0.03 85);
-  --track: oklch(0.9 0.025 85);
+  --radius: 4px;
+  --background: #ffffff;
+  --cream-dark: #f4f6f3;
+  --foreground: #141a0f;
+  --card: #ffffff;
+  --primary: #107910;
+  --olive-dark: #0b5f0b;
+  --primary-foreground: #ffffff;
+  --sun: #348f13;
+  --sun-dark: #107910;
+  --muted: #f4f6f3;
+  --muted-foreground: #666a62;
+  --border: #dfe3da;
+  --track: #dfe3da;
 }
 
 @layer base {
@@ -93,7 +124,7 @@
     animation: hero-in 0.7s ease both;
   }
   .hero-img {
-    animation: hero-img 1.1s ease both;
+    animation: hero-img 1.8s cubic-bezier(0.25, 0.6, 0.3, 1) 0.3s both;
   }
   .card-lift {
     transition: transform 0.2s ease, border-color 0.2s ease;
@@ -131,7 +162,7 @@
 @keyframes hero-img {
   from {
     opacity: 0;
-    transform: scale(1.03);
+    transform: translateX(160px);
   }
   to {
     opacity: 1;
@@ -144,87 +175,142 @@
   .container-page {
     margin-inline: auto;
     width: 100%;
-    max-width: 72rem;
+    max-width: 75rem;
     padding-inline: 1.25rem;
   }
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-sun-dark);
+    color: var(--color-primary);
   }
+  /* Buttons: filled and outlined, and on hover or keyboard focus they swap background and text colour. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
-    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    border: 2px solid var(--color-primary);
+    padding: 0.6rem 1.4rem;
     font-weight: 600;
     font-size: 0.95rem;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
     cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
   .btn-primary {
     background-color: var(--color-primary);
     color: white;
   }
-  .btn-primary:hover {
-    background-color: var(--color-olive-dark);
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    background-color: white;
+    color: var(--color-primary);
   }
   .btn-secondary {
-    border: 1px solid var(--color-foreground);
-    color: var(--color-foreground);
-  }
-  .btn-secondary:hover {
-    background-color: var(--color-cream-dark);
-  }
-  .input {
-    width: 100%;
-    border-radius: 0.75rem;
-    border: 1px solid var(--color-border);
     background-color: white;
-    padding: 0.7rem 0.9rem;
-    font-size: 1rem;
-    outline: none;
+    color: var(--color-primary);
   }
-  .input:focus {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgb(107 138 35 / 0.18);
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible {
+    background-color: var(--color-primary);
+    color: white;
+  }
+  /* A button on a dark green panel: white, swapping to green. */
+  .btn-light {
+    background-color: white;
+    border-color: white;
+    color: var(--color-primary);
+  }
+  .btn-light:hover,
+  .btn-light:focus-visible {
+    background-color: var(--color-primary);
+    color: white;
+  }
+  /* An outlined button on a dark panel: white outline, filling white on hover. */
+  .btn-outline-light {
+    background-color: transparent;
+    border-color: white;
+    color: white;
+  }
+  .btn-outline-light:hover,
+  .btn-outline-light:focus-visible {
+    background-color: white;
+    color: var(--color-primary);
   }
   .btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
+  .input {
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid #b9bfb2;
+    background-color: white;
+    padding: 0.7rem 0.9rem;
+    font-size: 1.05rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(16 121 16 / 0.18);
+  }
   .card {
-    border-radius: 1rem;
+    border-radius: 4px;
     border: 1px solid var(--color-border);
     background-color: white;
   }
+  /* Filter buttons: outlined, filled when chosen. */
   .chip {
-    border-radius: 9999px;
-    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    border: 1px solid var(--color-primary);
     background-color: white;
-    padding: 0.35rem 0.9rem;
-    font-size: 0.85rem;
+    color: var(--color-primary);
+    padding: 0.3rem 0.9rem;
+    font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
-  .chip:hover {
-    border-color: var(--color-primary);
-  }
+  .chip:hover,
+  .chip:focus-visible,
   .chip[data-active="true"] {
     background-color: var(--color-primary);
-    border-color: var(--color-primary);
     color: white;
   }
 }
 
+/* Headings are regular weight; bold is kept for buttons, price figures and short labels only.
+   These sit outside the layers on purpose, so they win over the utility classes. */
+body {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-variant-numeric: lining-nums;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+  line-height: 1.12;
+}
+.font-bold,
+.font-extrabold {
+  font-weight: 500;
+}
+
 /* Text written in Page CMS (blog posts). */
 .blog-body {
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   line-height: 1.75;
 }
 .blog-body > * + * {
@@ -232,13 +318,13 @@
 }
 .blog-body h2 {
   margin-top: 2rem;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 400;
 }
 .blog-body h3 {
   margin-top: 1.5rem;
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
 }
 .blog-body ul {
   list-style: disc;
@@ -254,7 +340,7 @@
 }
 .blog-body img {
   width: 100%;
-  border-radius: 1rem;
+  border-radius: 4px;
 }
 .blog-body blockquote {
   border-left: 3px solid var(--color-border);

@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import BatchTrace from '@/components/BatchTrace'
@@ -25,25 +24,25 @@ export default function CodeLookup({ sampleCodes }: { sampleCodes: string[] }) {
   }
 
   return (
-    <div className="card p-5 md:p-6">
-      <h2 className="text-lg font-semibold">{t('Trace a batch')}</h2>
-      <p className="mt-1 text-sm text-bark-soft">
+    <div>
+      <h2 className="text-3xl">{t('Trace a batch')}</h2>
+      <p className="mt-2 text-muted-foreground">
         {t('Type the batch code printed on your crate to see the farm it came from and the dates it passed each stage.')}
       </p>
-      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row" role="search">
+      <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row" role="search">
         <label htmlFor="batch-code" className="sr-only">
           {t('Batch code')}
         </label>
         <input
           id="batch-code"
-          className="input font-mono uppercase sm:max-w-xs"
+          className="input uppercase sm:flex-1"
           placeholder={t('For example AUX-KAR-001')}
           autoComplete="off"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <button type="submit" className="btn btn-primary">
-          <Search size={18} /> {t('Trace batch')}
+          {t('Trace batch')}
         </button>
       </form>
       {sampleCodes.length > 0 && (
@@ -53,7 +52,7 @@ export default function CodeLookup({ sampleCodes }: { sampleCodes: string[] }) {
             <button
               key={c}
               type="button"
-              className="rounded-md bg-cream-dark px-2 py-0.5 font-mono text-xs hover:bg-line"
+              className="chip"
               onClick={() => go(c)}
             >
               {c}

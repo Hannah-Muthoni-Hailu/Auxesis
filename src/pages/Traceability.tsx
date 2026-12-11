@@ -15,10 +15,10 @@ export default function Traceability() {
 
   return (
     <>
-      <PageHeader eyebrow={t('Traceability')} title={t('Every crate has a record')}>
+      <PageHeader eyebrow={t('Traceability')} title={t('Every crate has a record')} image={{ src: '/images/farm/greenhouse-two-women-crate.jpg', alt: t('Packing crates in the greenhouse') }}>
         {t('Each batch is coded at harvest with the farm, block and date. Enter the code printed on your crate to see where it was grown and every stage it passed through.')}
       </PageHeader>
-      <section className="container-x max-w-3xl">
+      <section className="container-x pt-12">
         <CodeLookup sampleCodes={sampleCodes} />
       </section>
     </>

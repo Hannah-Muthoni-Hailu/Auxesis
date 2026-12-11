@@ -1,121 +1,115 @@
-import { Handshake, QrCode, Sprout, Store, Truck } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import farm from '@/assets/karatina-farm.jpg'
 import FeaturedNotice from '@/components/FeaturedNotice'
+import MarketMap from '@/components/MarketMap'
+import PriceTags, { SeeMore } from '@/components/PriceTags'
 import Reveal from '@/components/Reveal'
-import { audiences, whatWeDo } from '@/data/home'
+import { site, whatsappLink } from '@/config/site'
 import { defaultDescription } from '@/config/seo'
+import { audiences } from '@/data/home'
 import { useT } from '@/i18n'
 import { usePageMeta } from '@/lib/usePageMeta'
 
-// One icon per card or step, in the same order as the data in data/home.ts.
-const audienceIcons = [Store, Sprout]
-const stepIcons = [Sprout, Handshake, Truck]
-
-function IconBadge({ children }: { children: ReactNode }) {
-  return (
-    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-olive/10 text-olive-dark">
-      {children}
-    </span>
-  )
-}
+const stallCrops = [
+  { crop: 'Red Capsicum', photo: '/images/farm/red-capsicum-crates.jpg' },
+  { crop: 'Local Cucumber', photo: '/images/produce/local-cucumber.jpg' },
+  { crop: 'Butternuts', photo: '/images/produce/butternuts.jpg' },
+]
 
 export default function Home() {
   const t = useT()
   usePageMeta({ description: t(defaultDescription) })
   return (
     <>
-      <section className="container-x grid gap-10 pt-14 pb-10 md:grid-cols-[1.2fr_1fr] md:items-end md:pt-16">
-        <div className="hero-in">
-          <p className="eyebrow">{t('Karatina, Nyeri · Marikiti, Nairobi')}</p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-[1.1] md:text-6xl">
-            {t('Fresh Kenyan produce, traced from farm to market.')}
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            {t('Grown in Karatina and sourced from trusted farmers, delivered to Marikiti and beyond.')}
-          </p>
-        </div>
-        <img
-          src={farm}
-          alt={t('Capsicum greenhouse at the Auxesis Karatina farm')}
-          width={1280}
-          height={960}
-          className="hero-img aspect-[4/3] w-full rounded-2xl object-cover"
-        />
-      </section>
-
-      <section className="container-x mt-16 grid gap-4 md:mt-20 md:grid-cols-2">
-        {audiences.map((x, i) => {
-          const Icon = audienceIcons[i]
-          return (
-            <Reveal key={x.title} delay={i * 120} className="h-full">
-              <Link
-                to={x.to}
-                className="card-lift group flex h-full gap-5 rounded-2xl border bg-card p-6 hover:border-primary"
-              >
-                <IconBadge>
-                  <Icon size={22} aria-hidden />
-                </IconBadge>
-                <div>
-                  <p className="eyebrow">{t(x.tag)}</p>
-                  <h2 className="mt-1 text-2xl font-bold">{t(x.title)}</h2>
-                  <p className="mt-2 text-muted-foreground">{t(x.text)}</p>
-                  <p className="mt-4 font-medium text-olive-dark group-hover:underline">{t(x.cta)} →</p>
-                </div>
-              </Link>
-            </Reveal>
-          )
-        })}
-      </section>
-
-      <section className="container-x mt-16 md:mt-20">
-        <Reveal>
-          <p className="eyebrow">{t('What we do')}</p>
-        </Reveal>
-        <div className="mt-6 grid gap-8 md:grid-cols-3">
-          {whatWeDo.map((x, i) => {
-            const Icon = stepIcons[i]
-            return (
-              <Reveal key={x.n} delay={i * 120}>
-                <div className="border-t-2 border-sun pt-5">
-                  <div className="flex items-center gap-3">
-                    <IconBadge>
-                      <Icon size={22} aria-hidden />
-                    </IconBadge>
-                    <span className="font-display text-sun-dark">{x.n}</span>
-                  </div>
-                  <h3 className="mt-4 text-2xl font-bold">{t(x.title)}</h3>
-                  <p className="mt-2 text-muted-foreground">{t(x.text)}</p>
-                </div>
-              </Reveal>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="container-x mt-16 md:mt-20">
-        <Reveal>
-          <div className="rounded-2xl bg-cream-dark p-8 md:p-12">
-            <div className="flex items-center gap-3">
-              <IconBadge>
-                <QrCode size={22} aria-hidden />
-              </IconBadge>
-              <p className="eyebrow">{t('Traceability')}</p>
-            </div>
-            <h2 className="mt-4 text-3xl font-bold md:text-4xl">{t('Every crate has a record')}</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">
-              {t('Every batch has a code. Look it up to see where it was grown.')}
+      <section className="overflow-hidden bg-cream-dark">
+        <div className="container-x grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+          <div className="hero-in">
+            <h1 className="text-4xl md:text-6xl">{t('Fresh Kenyan produce, traced from farm to market.')}</h1>
+            <p className="mt-5 max-w-xl text-lg text-[#3d4239]">
+              {t('Grown in Karatina and sourced from trusted farmers, delivered to Marikiti and beyond.')}
             </p>
-            <Link
-              to="/traceability"
-              className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-olive-dark"
-            >
-              {t('Trace a batch')}
-            </Link>
+            <p className="mt-7 flex flex-wrap gap-3">
+              <Link to="/tracker" className="btn btn-primary">
+                {t("Get today's price")}
+              </Link>
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                {t('Chat on WhatsApp')}
+              </a>
+            </p>
           </div>
-        </Reveal>
+          <img
+            src="/images/farm/packing-shed.jpg"
+            alt={t('Packing capsicum into crates in the packing shed')}
+            width={1280}
+            height={960}
+            className="hero-img aspect-[4/3] w-full object-cover"
+          />
+        </div>
       </section>
+
+      <section className="container-x mt-12 grid gap-5 md:grid-cols-2">
+        {audiences.map((x) => (
+          <div key={x.heading} className="card flex flex-col p-7">
+            <h2 className="text-3xl">{t(x.heading)}</h2>
+            <p className="mt-3 flex-1 text-[#3d4239]">{t(x.text)}</p>
+            <p className="mt-6 text-center">
+              <Link to={x.to} className={`btn ${x.primary ? 'btn-primary' : 'btn-secondary'}`}>
+                {t(x.cta)}
+              </Link>
+            </p>
+          </div>
+        ))}
+      </section>
+
+      <section className="container-x mt-20">
+        <h2 className="text-3xl md:text-4xl">{t('On the stall today')}</h2>
+        <p className="mt-2 text-muted-foreground">{t('Guide prices set by Auxesis.')}</p>
+        <div className="mt-8">
+          <PriceTags crops={stallCrops} />
+        </div>
+        <SeeMore />
+      </section>
+
+      <section className="mt-20 bg-[#262b2b] py-16 text-white">
+        <div className="container-x grid items-center gap-10 md:grid-cols-2">
+          <Reveal>
+            <h2 className="text-3xl md:text-5xl">{t('Every crate has a record')}</h2>
+            <p className="mt-4 max-w-md text-[#d5d9d2]">
+              {t('The label on the crate carries a code. Type it in and you see the farm, the crop, the grade and every date.')}
+            </p>
+            <p className="mt-6 flex flex-wrap gap-3">
+              <Link to="/traceability" className="btn btn-light">
+                {t('Look up a batch code')}
+              </Link>
+              <Link to="/tracker" className="btn btn-outline-light">
+                {t('Open the Farm Tracker')}
+              </Link>
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="border border-[#dfe3da] bg-white p-7 text-foreground">
+              <p className="font-display text-3xl text-primary">AUX-KAR-001</p>
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+                {[
+                  ['Crop', 'English Cucumber'],
+                  ['Farm', 'Karatina (our own)'],
+                  ['Grade', 'A'],
+                ].map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="text-sm uppercase tracking-wider text-muted-foreground">{t(k)}</dt>
+                    <dd>{t(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm text-muted-foreground">{t('An example of a batch record.')}</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <div className="mt-20">
+        <MarketMap />
+      </div>
+      <p className="sr-only">{site.stall}</p>
       <FeaturedNotice />
     </>
   )

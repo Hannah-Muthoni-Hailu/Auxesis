@@ -2,36 +2,18 @@
 
 export const audiences = [
   {
-    tag: 'For buyers',
-    title: 'Source produce',
-    text: 'Steady volumes, graded to spec.',
-    cta: 'Request a supply quote',
+    heading: 'If you buy',
+    text: 'Tell us the crop, how much, and where it is going. We reply with a price the same day.',
+    cta: 'Request a quote',
     to: '/quote',
+    primary: true,
   },
   {
-    tag: 'For farmers',
-    title: 'Sell your produce',
-    text: 'Clear grades, clear fees, prompt payment.',
+    heading: 'If you grow',
+    text: 'We pay at the agreed grade and price, with no fee on crops we buy ourselves. For others we charge only when your sale completes.',
     cta: 'Register your farm',
     to: '/work-with-us#farmers',
-  },
-]
-
-export const whatWeDo = [
-  {
-    n: '01',
-    title: 'We grow',
-    text: 'Cucumbers, capsicum, chillies and butternuts from our own farm.',
-  },
-  {
-    n: '02',
-    title: 'We buy',
-    text: 'Contracted farmers paid at an agreed grade and price.',
-  },
-  {
-    n: '03',
-    title: 'We connect',
-    text: 'Farmers linked to buyers. Fees only when a sale completes.',
+    primary: false,
   },
 ]
 

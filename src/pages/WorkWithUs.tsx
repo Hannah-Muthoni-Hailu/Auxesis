@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { site, whatsappLink } from '@/config/site'
 import HumanCheck from '@/components/HumanCheck'
 import PageHeader from '@/components/PageHeader'
 import { useSubmitEnquiry } from '@/hooks/useEnquiries'
@@ -52,9 +53,9 @@ function WorkForm({ eyebrow, title, text, fields, onSend }: FormProps) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border bg-card p-7" noValidate>
+    <form onSubmit={submit} className="card p-7" noValidate>
       <p className="eyebrow">{t(eyebrow)}</p>
-      <h2 className="mt-2 text-2xl font-bold">{t(title)}</h2>
+      <h2 className="mt-2 text-3xl">{t(title)}</h2>
       <p className="mt-3 text-muted-foreground">{t(text)}</p>
       <div className="mt-5 space-y-3">
         {fields.map((label, i) => (
@@ -69,7 +70,7 @@ function WorkForm({ eyebrow, title, text, fields, onSend }: FormProps) {
               next[i] = e.target.value
               setValues(next)
             }}
-            className="w-full rounded-lg border bg-background px-4 py-2.5 outline-none focus:border-primary"
+            className="input"
           />
         ))}
       </div>
@@ -82,7 +83,7 @@ function WorkForm({ eyebrow, title, text, fields, onSend }: FormProps) {
       </div>
       <button
         disabled={status === 'sending'}
-        className="mt-5 rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-olive-dark disabled:opacity-60"
+        className="btn btn-primary mt-5"
       >
         {t('Send')}
       </button>
@@ -161,9 +162,9 @@ export default function WorkWithUs() {
 
   return (
     <>
-      <PageHeader eyebrow={t('Work with us')} title={t('Buyers and farmers, one market link')} />
-      <section className="container-x">
-        <div role="tablist" aria-label={t('Choose a form')} className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-2xl bg-cream-dark p-1.5">
+      <PageHeader eyebrow={t('Work with us')} title={t('Buyers and farmers, one market link')} image={{ src: '/images/farm/red-capsicum-crates.jpg', alt: t('Red capsicum packed in crates') }} />
+      <section className="container-x grid items-start gap-x-8 gap-y-6 pt-12 lg:grid-cols-[1fr_20rem]">
+        <div role="tablist" aria-label={t('Choose a form')} className="flex gap-2 lg:col-start-1">
           {TABS.map((tab, i) => {
             const selected = tab.id === active
             return (
@@ -177,9 +178,8 @@ export default function WorkWithUs() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(tab.id)}
                 onKeyDown={(e) => onTabKeyDown(e, i)}
-                className={`rounded-xl px-4 py-2.5 font-semibold transition-colors ${
-                  selected ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="chip px-5 py-2"
+                data-active={selected}
               >
                 {t(tab.label)}
               </button>
@@ -188,7 +188,7 @@ export default function WorkWithUs() {
         </div>
 
         {/* Both forms stay in the page, so typing in one survives switching tabs. Only the chosen one is shown. */}
-        <div id="panel-buyers" role="tabpanel" aria-labelledby="tab-buyers" hidden={active !== 'buyers'} className="mx-auto mt-6 max-w-2xl">
+        <div id="panel-buyers" role="tabpanel" aria-labelledby="tab-buyers" hidden={active !== 'buyers'} className="lg:col-start-1 lg:row-start-2">
           <WorkForm
             eyebrow="For buyers"
             title="Request a supply quote"
@@ -197,7 +197,7 @@ export default function WorkWithUs() {
             onSend={sendBuyer}
           />
         </div>
-        <div id="panel-farmers" role="tabpanel" aria-labelledby="tab-farmers" hidden={active !== 'farmers'} className="mx-auto mt-6 max-w-2xl">
+        <div id="panel-farmers" role="tabpanel" aria-labelledby="tab-farmers" hidden={active !== 'farmers'} className="lg:col-start-1 lg:row-start-2">
           <WorkForm
             eyebrow="For farmers"
             title="Register your farm"
@@ -206,6 +206,18 @@ export default function WorkWithUs() {
             onSend={sendFarmer}
           />
         </div>
+        <aside className="bg-primary p-6 text-white lg:col-start-2 lg:row-start-2">
+          <h2 className="text-3xl">{t('Prefer to talk?')}</h2>
+          <p className="mt-1">{t('We reply fastest on WhatsApp.')}</p>
+          <div className="mt-4 flex flex-col gap-2">
+            <a href={whatsappLink('Hello Auxesis, I would like to work with you.')} target="_blank" rel="noopener noreferrer" className="btn btn-light">
+              {t('Chat on WhatsApp')}
+            </a>
+            <a href={`tel:+${site.whatsappNumber}`} className="btn btn-light">
+              {t('Call {phone}', { phone: site.phone })}
+            </a>
+          </div>
+        </aside>
       </section>
     </>
   )

@@ -12,7 +12,7 @@ export default function GalleryTile({ src, caption }: Props) {
   const [hasPhoto, setHasPhoto] = useState(true)
 
   return (
-    <figure className="overflow-hidden rounded-2xl border border-line bg-white">
+    <figure className="overflow-hidden border border-line bg-white">
       <div className="relative aspect-[4/3] w-full bg-olive/15">
         {hasPhoto && (
           <img
@@ -24,7 +24,7 @@ export default function GalleryTile({ src, caption }: Props) {
           />
         )}
       </div>
-      <figcaption className="px-4 py-3 text-sm text-bark-soft">{t(caption)}</figcaption>
+      <figcaption className="px-4 py-3 text-sm text-muted-foreground">{t(caption)}</figcaption>
     </figure>
   )
 }

@@ -19,7 +19,7 @@ export default function Field({
   const t = useT()
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium">
+      <label htmlFor={htmlFor} className="mb-1 block text-sm uppercase tracking-wider text-muted-foreground">
         {t(label)}
       </label>
       {children}

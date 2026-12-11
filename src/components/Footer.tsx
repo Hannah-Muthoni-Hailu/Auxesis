@@ -2,26 +2,23 @@ import { Link } from 'react-router-dom'
 import { nav, site } from '@/config/site'
 import { useT } from '@/i18n'
 import { locations, mapsLink } from '@/data/locations'
+import Logo from './Logo'
 
 export default function Footer() {
   const t = useT()
   return (
-    <footer className="mt-24 border-t bg-cream-dark">
+    <footer className="mt-24 bg-[#262b2b] text-[#d5d9d2]">
       <div className="container-x grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-1">
-          <p className="font-display text-xl font-bold">
-            {site.name} {site.tagline}
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t('Grower, offtaker and market link for Kenyan fresh produce.')}
-          </p>
+          <Logo onDark />
+          <p className="mt-3 text-sm">{t('Grower, offtaker and market link for Kenyan fresh produce.')}</p>
         </div>
         <div>
-          <p className="eyebrow mb-3">{t('Pages')}</p>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{t('Pages')}</p>
           <ul className="space-y-2 text-sm">
             {nav.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} className="hover:text-primary">
+                <Link to={n.to} className="hover:text-white hover:underline">
                   {t(n.label)}
                 </Link>
               </li>
@@ -29,19 +26,19 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="eyebrow mb-3">{t('Find us')}</p>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{t('Find us')}</p>
           <ul className="space-y-4 text-sm">
             {locations.map((loc) => (
               <li key={loc.name}>
-                <p className="font-semibold">{loc.name}</p>
-                <p className="text-muted-foreground">
+                <p className="text-white">{loc.name}</p>
+                <p>
                   {t(loc.note)} · {loc.area}
                 </p>
                 <a
                   href={mapsLink(loc.mapQuery)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-olive-dark hover:underline"
+                  className="text-[#9fe08a] hover:underline"
                 >
                   {t('Open in Maps')}
                 </a>
@@ -50,7 +47,7 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="eyebrow mb-3">{t('Contact')}</p>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{t('Contact')}</p>
           <p className="text-sm">WhatsApp: {site.phone}</p>
           <p className="text-sm">{site.email}</p>
         </div>

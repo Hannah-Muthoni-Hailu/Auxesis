@@ -20,7 +20,7 @@ import { usePageMeta } from '@/lib/usePageMeta'
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="card p-5">
-      <dd className="font-display text-3xl font-extrabold text-olive-dark">{value}</dd>
+      <dd className="font-display text-4xl text-primary">{value}</dd>
       <dt className="mt-1 text-sm text-bark-soft">{label}</dt>
     </div>
   )
@@ -45,10 +45,10 @@ export default function Tracker() {
 
   return (
     <>
-      <PageHeader eyebrow={t('Live listing')} title={t('Farm production tracker')}>
+      <PageHeader eyebrow={t('Live listing')} title={t('Farm production tracker')} image={{ src: '/images/greenhouse/2.jpg', alt: t('Greenhouse rows under agronomy monitoring') }}>
         {t('Follow every batch from the day it was planted to the day it is ready at Marikiti and City Park, across our Karatina farm and commercial growers countrywide.')}
       </PageHeader>
-      <section className="container-x">
+      <section className="container-x pt-12">
       <dl className="grid gap-4 sm:grid-cols-3">
         <Stat value={loaded ? String(summary.farms) : '—'} label={t('Farms in production')} />
         <Stat
@@ -77,16 +77,16 @@ export default function Tracker() {
           <p className="mb-2 text-sm text-bark-soft">{t('Pipeline: tap a stage to see only those batches.')}</p>
           <ol className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {STAGES.map((s, i) => (
-              <li key={s}>
+              <li key={s} className="flex">
                 <button
                   type="button"
-                  className="flex w-full flex-col items-center gap-1 rounded-xl border border-line bg-white px-1 py-3 text-center text-xs font-semibold transition-colors hover:border-olive data-[active=true]:border-olive data-[active=true]:bg-olive data-[active=true]:text-white"
+                  className="flex h-full w-full flex-col items-center gap-1 border border-primary bg-white px-1 py-3 text-center text-xs text-primary transition-colors duration-200 hover:bg-primary hover:text-white data-[active=true]:bg-primary data-[active=true]:text-white"
                   data-active={stage === s}
                   aria-pressed={stage === s}
                   aria-label={counts[s] === 1 ? t('{stage}, 1 batch', { stage: t(stageLabels[s]) }) : t('{stage}, {n} batches', { stage: t(stageLabels[s]), n: counts[s] })}
                   onClick={() => setStage(stage === s ? 'any' : s)}
                 >
-                  <span className="font-display text-2xl font-extrabold leading-none" aria-hidden>
+                  <span className="font-display text-2xl leading-none" aria-hidden>
                     {loaded ? counts[s] : '—'}
                   </span>
                   <span aria-hidden>

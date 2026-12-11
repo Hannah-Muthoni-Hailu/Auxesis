@@ -1,27 +1,34 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import Home from './Home'
 
 describe('Home page structure', () => {
-  it('has the sections in order: hero, audiences, what we do, traceability', () => {
+  it('has the sections in order: hero, buy and grow, stall prices, traceability, contact', () => {
     renderWithProviders(<Home />)
     const headings = screen.getAllByRole('heading').map((h) => h.textContent)
     expect(headings).toEqual([
       'Fresh Kenyan produce, traced from farm to market.',
-      'Source produce',
-      'Sell your produce',
-      'We grow',
-      'We buy',
-      'We connect',
+      'If you buy',
+      'If you grow',
+      'On the stall today',
       'Every crate has a record',
+      'Contact information',
     ])
   })
 
   it('sends buyers to the quote form and farmers to registration', () => {
     renderWithProviders(<Home />)
-    expect(screen.getByRole('link', { name: /Request a supply quote/ })).toHaveAttribute('href', '/quote')
-    expect(screen.getByRole('link', { name: /Register your farm/ })).toHaveAttribute('href', '/work-with-us#farmers')
+    expect(screen.getByRole('link', { name: 'Request a quote' })).toHaveAttribute('href', '/quote')
+    expect(screen.getByRole('link', { name: 'Register your farm' })).toHaveAttribute('href', '/work-with-us#farmers')
+  })
+
+  it('switches the contact panel between our markets', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Home />)
+    await user.click(screen.getByRole('tab', { name: 'Karatina farm' }))
+    expect(screen.getByText('By appointment only')).toBeInTheDocument()
   })
 
   it('keeps the page short: no market board or placeholder stories', () => {

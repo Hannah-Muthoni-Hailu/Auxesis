@@ -13,7 +13,7 @@ export default function BatchTrace({ batch }: { batch: TracedBatch }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_1fr] lg:items-start">
       <BatchCard batch={batch} />
       <div className="card p-5 md:p-6">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-2xl">
           {t('Journey of {crop}', { crop: t(batch.crop) })}
           {batch.block ? ` · ${batch.block}` : ''}
         </h2>
@@ -22,11 +22,11 @@ export default function BatchTrace({ batch }: { batch: TracedBatch }) {
             <li key={s.stage} className="flex gap-3" aria-current={s.state === 'current' ? 'step' : undefined}>
               <div className="flex flex-col items-center">
                 <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                  className={`grid h-7 w-7 shrink-0 place-items-center text-xs font-semibold ${
                     s.state === 'upcoming'
                       ? 'border border-line bg-white text-bark-soft'
                       : s.state === 'current'
-                        ? 'bg-sun text-bark ring-4 ring-sun/30'
+                        ? 'bg-primary text-white ring-4 ring-primary/20'
                         : 'bg-olive text-white'
                   }`}
                 >
@@ -40,7 +40,7 @@ export default function BatchTrace({ batch }: { batch: TracedBatch }) {
                 <p className="font-semibold leading-7">
                   {t(stageLabels[s.stage])}
                   {s.state === 'current' && (
-                    <span className="ml-2 rounded-full bg-sun/20 px-2 py-0.5 text-xs font-semibold text-sun-dark">
+                    <span className="ml-2 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                       {t('Now')}
                     </span>
                   )}

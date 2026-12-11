@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BellRing, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Field from '@/components/Field'
@@ -98,9 +98,7 @@ export default function PriceAlertForm() {
   return (
     <form onSubmit={onSubmit} className="card space-y-5 p-5 md:p-6" noValidate>
       <div>
-        <h3 className="flex items-center gap-2 text-xl font-bold">
-          <BellRing size={20} aria-hidden /> {t('Get a price alert')}
-        </h3>
+        <h3 className="text-2xl">{t('Get a price alert')}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{t('Tell us a target price and we will message you when it is reached.')}</p>
       </div>
 

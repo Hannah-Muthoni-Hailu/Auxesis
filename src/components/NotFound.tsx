@@ -8,7 +8,7 @@ export default function NotFound() {
   usePageMeta({ title: t('Page not found'), noindex: true })
   return (
     <div className="container-page py-20">
-      <h1 className="text-4xl font-bold">{t('Page not found')}</h1>
+      <h1 className="text-5xl">{t('Page not found')}</h1>
       <p className="mt-3 text-bark-soft">{t('The page you are looking for does not exist or has moved.')}</p>
       <Link to="/" className="btn btn-primary mt-6">
         {t('Back to the home page')}

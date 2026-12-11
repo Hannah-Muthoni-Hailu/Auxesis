@@ -1,7 +1,7 @@
-import { ArrowRight, Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GalleryTile from '@/components/GalleryTile'
+import PageHeader from '@/components/PageHeader'
 import ProductCard from '@/components/ProductCard'
 import { products, type GrowingMethod, type PackSize } from '@/data/products'
 import { filterProducts } from '@/lib/filterProducts'
@@ -42,36 +42,30 @@ export default function Produce() {
 
   return (
     <>
-      <section className="container-page pt-14">
-        <p className="eyebrow">{t('Wholesale & retail')}</p>
-        <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">{t('Our produce')}</h1>
-        <p className="mt-4 max-w-3xl text-bark-soft">
-          {t('Nine focused lines, mostly grown in open field and greenhouse, supplied consistently to traders, grocers, hotels and households at Marikiti and City Park, from our Karatina farm and commercial growers across Kenya. Our pack sizes start from 10kg, 20kg, 50kg and 100kg, up to full tonnage on order.')}
-        </p>
+      <PageHeader eyebrow={t('Wholesale & retail')} title={t('Our produce')} image={{ src: '/images/farm/greenhouse-harvest-buckets.jpg', alt: t('Harvesting capsicum in the greenhouse') }}>
+        {t('Nine focused lines, mostly grown in open field and greenhouse, supplied consistently to traders, grocers, hotels and households at Marikiti and City Park, from our Karatina farm and commercial growers across Kenya. Our pack sizes start from 10kg, 20kg, 50kg and 100kg, up to full tonnage on order.')}
+      </PageHeader>
 
+      <section className="container-page pt-12">
         {/* Filters */}
-        <div className="card mt-8 space-y-5 p-5">
+        <div className="space-y-5">
           <div className="relative">
-            <Search
-              size={18}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-bark-soft"
-            />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('Search produce, e.g. courgette, bell pepper, cucumber')}
               aria-label={t('Search produce')}
-              className="w-full rounded-xl border border-line bg-cream py-3 pl-10 pr-10 text-sm outline-none focus:border-olive"
+              className="input"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={t('Clear search')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-bark-soft hover:text-bark"
+                className="absolute right-3 top-1/2 -translate-y-1/2 px-2 text-muted-foreground hover:text-foreground"
               >
-                <X size={16} />
+                ×
               </button>
             )}
           </div>
@@ -91,7 +85,7 @@ export default function Produce() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('Pack size')}>
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-bark-soft">
+            <span className="mr-1 text-sm uppercase tracking-wider text-muted-foreground">
               {t('Pack size')}
             </span>
             {packs.map((p) => (
@@ -136,7 +130,7 @@ export default function Produce() {
       {/* Greenhouse gallery */}
       <section className="container-page py-16">
         <p className="eyebrow">{t('Inside our greenhouses')}</p>
-        <h2 className="mt-2 text-3xl font-bold md:text-4xl">{t('Capsicum, from seedling to fruit')}</h2>
+        <h2 className="mt-2 text-3xl md:text-4xl">{t('Capsicum, from seedling to fruit')}</h2>
         <p className="mt-3 max-w-3xl text-bark-soft">
           {t('Our red and yellow capsicum start as transplanted seedlings on drip lines and are trellised through fruiting. They are picked green for trade or held on the plant until they colour up.')}
         </p>
@@ -149,15 +143,15 @@ export default function Produce() {
 
       {/* Quote call to action */}
       <section className="container-page pb-4">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-olive-dark p-8 text-white md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-5 bg-primary p-8 text-white md:flex-row md:items-center md:p-10">
           <div>
-            <h2 className="text-2xl font-bold md:text-3xl">{t('Need volume pricing?')}</h2>
+            <h2 className="text-3xl">{t('Need volume pricing?')}</h2>
             <p className="mt-2 max-w-xl text-white/85">
               {t('Tell us your crop, quantity and delivery point and we will quote from the next available batch.')}
             </p>
           </div>
-          <Link to="/quote" className="btn shrink-0 bg-sun text-bark hover:bg-sun-dark">
-            {t('Request a quote')} <ArrowRight size={18} />
+          <Link to="/quote" className="btn btn-light shrink-0">
+            {t('Request a quote')}
           </Link>
         </div>
       </section>

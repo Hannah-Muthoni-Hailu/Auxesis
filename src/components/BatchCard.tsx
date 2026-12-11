@@ -1,4 +1,3 @@
-import { MapPin } from 'lucide-react'
 import { useT } from '@/i18n'
 import {
   formatDate,
@@ -14,8 +13,8 @@ function DateItem({ label, value }: { label: string; value: string | null }) {
   const t = useT()
   return (
     <div>
-      <dt className="text-[0.7rem] font-semibold uppercase tracking-wide text-bark-soft">{t(label)}</dt>
-      <dd className="text-sm font-medium">{formatDate(value)}</dd>
+      <dt className="text-[0.8rem] uppercase tracking-wider text-muted-foreground">{t(label)}</dt>
+      <dd>{formatDate(value)}</dd>
     </div>
   )
 }
@@ -29,11 +28,11 @@ export default function BatchCard({ batch }: { batch: Batch }) {
     <article className="card flex flex-col gap-4 p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold leading-tight">{t(batch.crop)}</h3>
+          <h3 className="text-2xl leading-tight">{t(batch.crop)}</h3>
           {batch.variety && <p className="text-sm text-bark-soft">{batch.variety}</p>}
         </div>
         <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${stageStyles[batch.stage]}`}
+          className={`shrink-0 self-start px-3 py-1 text-xs font-semibold ${stageStyles[batch.stage]}`}
         >
           {t(stageLabels[batch.stage])}
         </span>
@@ -48,19 +47,18 @@ export default function BatchCard({ batch }: { batch: Batch }) {
         {STAGES.map((s, i) => (
           <span
             key={s}
-            className={`h-1.5 flex-1 rounded-full ${i <= current ? 'bg-olive' : 'bg-line'}`}
+            className={`h-1.5 flex-1 ${i <= current ? 'bg-olive' : 'bg-line'}`}
           />
         ))}
       </div>
 
       {farm && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <MapPin size={15} className="shrink-0 text-sun-dark" />
-          <span className="font-medium">
+          <span>
             {farm.name}, {farm.county}
           </span>
           {farm.is_own_farm && (
-            <span className="rounded-full bg-sun/20 px-2 py-0.5 text-xs font-semibold text-sun-dark">
+            <span className="bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {t('Our farm')}
             </span>
           )}
@@ -76,7 +74,7 @@ export default function BatchCard({ batch }: { batch: Batch }) {
 
       <footer className="mt-auto space-y-2 border-t border-line pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="rounded-md bg-cream-dark px-2 py-0.5 font-mono text-xs">
+          <span className="font-display text-lg text-primary">
             {batch.batch_code}
           </span>
           <span className="font-semibold">{formatKg(batch.quantity_kg)}</span>
