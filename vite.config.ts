@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config'
 import { site } from './src/config/site.ts'
 import { blogPages, readPosts } from './build-tools/blogSeo.ts'
 
-const publicPages = ['/', '/produce', '/traceability', '/tracker', '/blog', '/about', '/faq', '/work-with-us', '/contact', '/quote']
+const publicPages = ['/', '/produce', '/traceability', '/tracker', '/crop-doctor', '/blog', '/about', '/faq', '/work-with-us', '/contact', '/quote']
 
 // Fills in the website address (VITE_SITE_URL) where search engines and social previews need it,
 // and writes robots.txt and sitemap.xml into the build.

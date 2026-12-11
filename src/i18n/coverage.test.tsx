@@ -6,6 +6,7 @@ import Layout from '@/components/Layout'
 import NotFound from '@/components/NotFound'
 import About from '@/pages/About'
 import Contact from '@/pages/Contact'
+import CropDoctor from '@/pages/CropDoctor'
 import Faq from '@/pages/Faq'
 import Home from '@/pages/Home'
 import Produce from '@/pages/Produce'
@@ -50,7 +51,7 @@ describe('every public page has Swahili text', () => {
   })
 
   it('home, blog, about, contact, faq, produce, 404, work with us', async () => {
-    for (const node of [<Home />, <Blog />, <About />, <Contact />, <Faq />, <Produce />, <NotFound />, <WorkWithUs />]) {
+    for (const node of [<CropDoctor />, <Home />, <Blog />, <About />, <Contact />, <Faq />, <Produce />, <NotFound />, <WorkWithUs />]) {
       const { unmount } = page(node)
       unmount()
     }

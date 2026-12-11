@@ -10,6 +10,7 @@ import Home from '@/pages/Home'
 const Produce = lazy(() => import('@/pages/Produce'))
 const Traceability = lazy(() => import('@/pages/Traceability'))
 const Tracker = lazy(() => import('@/pages/Tracker'))
+const CropDoctor = lazy(() => import('@/pages/CropDoctor'))
 const Blog = lazy(() => import('@/pages/Blog'))
 const BlogPost = lazy(() => import('@/pages/BlogPost'))
 const About = lazy(() => import('@/pages/About'))
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="quote" element={<Quote />} />
           <Route path="faq" element={<Faq />} />
+          <Route path="crop-doctor" element={<CropDoctor />} />
           <Route path="blog" element={<Blog />} />
           <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="stories" element={<Navigate to="/blog" replace />} />
