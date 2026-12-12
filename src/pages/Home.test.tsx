@@ -28,7 +28,8 @@ describe('Home page structure', () => {
     const user = userEvent.setup()
     renderWithProviders(<Home />)
     await user.click(screen.getByRole('tab', { name: 'Karatina farm' }))
-    expect(screen.getByText('Call first so we can arrange your visit.')).toBeInTheDocument()
+    expect(screen.getByText('Karatina, Nyeri County')).toBeInTheDocument()
+    expect(screen.queryByText(/Call first/)).not.toBeInTheDocument()
   })
 
   it('keeps the page short: no market board or placeholder stories', () => {

@@ -543,4 +543,5 @@ export const sw: Record<string, string> = {
   'Red capsicum packed in crates': 'Pilipili hoho nyekundu zilizopakiwa kwenye makreti',
   A: 'A',
   'Wakulima (Marikiti) Market': 'Soko la Wakulima (Marikiti)',
+  'Crates of red capsicum in the packing shed': 'Makreti ya pilipili hoho nyekundu katika banda la kupakia',
 }

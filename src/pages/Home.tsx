@@ -37,8 +37,8 @@ export default function Home() {
             </p>
           </div>
           <img
-            src="/images/farm/packing-shed.jpg"
-            alt={t('Packing capsicum into crates in the packing shed')}
+            src="/images/farm/red-capsicum-hero.jpg"
+            alt={t('Crates of red capsicum in the packing shed')}
             width={1280}
             height={960}
             className="hero-img aspect-[4/3] w-full object-cover"

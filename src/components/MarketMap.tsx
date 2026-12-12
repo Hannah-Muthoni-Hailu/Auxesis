@@ -7,7 +7,6 @@ interface Place {
   tab: string
   address: string[]
   hours: string[]
-  note: string
   lat: number
   lon: number
   query: string
@@ -19,7 +18,6 @@ const places: Place[] = [
     tab: 'Marikiti',
     address: ['Wakulima (Marikiti) Market', 'Haile Selassie Avenue, Nairobi'],
     hours: ['Monday to Saturday', '4:00am – 6:00pm'],
-    note: 'Our main stall. Come early for the best choice.',
     lat: -1.28763,
     lon: 36.83243,
     query: 'Wakulima (Marikiti) Market, Haile Selassie Avenue, Nairobi',
@@ -28,7 +26,6 @@ const places: Place[] = [
     tab: 'City Park',
     address: ['City Park Market', 'Nairobi'],
     hours: ['Monday to Saturday', '4:00am – 6:00pm'],
-    note: 'Same hours as Marikiti.',
     lat: -1.2635,
     lon: 36.818,
     query: 'City Park Market, Nairobi',
@@ -37,7 +34,6 @@ const places: Place[] = [
     tab: 'Karatina farm',
     address: ['Our farm', 'Karatina, Nyeri County'],
     hours: ['Monday to Saturday', '4:00am – 6:00pm'],
-    note: 'Call first so we can arrange your visit.',
     lat: -0.48225,
     lon: 37.12522,
     query: 'Karatina, Nyeri County, Kenya',
@@ -104,7 +100,6 @@ export default function MarketMap() {
               <p key={l}>{t(l)}</p>
             ))}
           </div>
-          <p className="text-white/90">{t(p.note)}</p>
           <a href={mapsLink(p.query)} target="_blank" rel="noopener noreferrer" className="btn btn-light">
             {t('Open in Google Maps')}
           </a>
