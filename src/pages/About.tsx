@@ -42,7 +42,7 @@ export default function About() {
   })
   return (
     <>
-      <PageHeader eyebrow={t('Who we are')} title={`${site.name} ${site.tagline}`} image={{ src: '/images/farm/greenhouse-two-women-crate.jpg', alt: t('Packing crates in the greenhouse') }}>
+      <PageHeader eyebrow={t('Who we are')} title={`${site.name} ${site.tagline}`} image={{ src: '/images/farm/red-capsicum-hero.jpg', alt: t('Crates of red capsicum in the packing shed') }}>
         {t('We grow, buy and connect Kenyan fresh produce to market: cucumbers (local and English), red and yellow capsicum, chillies and butternuts, trading wholesale and retail at Marikiti and City Park, Nairobi.')}
       </PageHeader>
 
