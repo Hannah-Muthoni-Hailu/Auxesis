@@ -57,13 +57,13 @@ export default function MarketMap() {
   }
 
   return (
-    <section className="relative" aria-labelledby="contact-info">
-      <iframe title={t('Map of the selected market')} loading="lazy" src={src} className="block h-[460px] w-full border-0 md:h-[700px] bg-cream-dark" />
-      <div className="bg-primary p-8 text-white md:absolute md:right-[max(1.25rem,calc((100%-75rem)/2+1.25rem))] md:top-1/2 md:w-[400px] md:-translate-y-1/2">
-        <h2 id="contact-info" className="text-3xl">
+    <section className="container-x grid gap-0 md:grid-cols-[1fr_340px]" aria-labelledby="contact-info">
+      <iframe title={t('Map of the selected market')} loading="lazy" src={src} className="block h-[300px] w-full border-0 bg-cream-dark md:h-full md:min-h-[380px]" />
+      <div className="bg-primary p-6 text-white">
+        <h2 id="contact-info" className="text-2xl">
           {t('Contact information')}
         </h2>
-        <div role="tablist" aria-label={t('Markets')} className="mt-5 flex flex-wrap gap-2">
+        <div role="tablist" aria-label={t('Markets')} className="mt-4 flex flex-wrap gap-2">
           {places.map((x, k) => (
             <button
               key={x.tab}
@@ -81,7 +81,7 @@ export default function MarketMap() {
             </button>
           ))}
         </div>
-        <div id="market-pane" role="tabpanel" aria-labelledby={`market-tab-${i}`} className="mt-5 space-y-4">
+        <div id="market-pane" role="tabpanel" aria-labelledby={`market-tab-${i}`} className="mt-4 space-y-3">
           <div>
             <p className="text-sm uppercase tracking-wider text-white/75">{t('Our address')}</p>
             {p.address.map((l) => (
